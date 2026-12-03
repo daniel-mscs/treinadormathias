@@ -1,10 +1,5 @@
-import {
-  ArrowRight,
-  Clock,
-  Instagram,
-  MapPin,
-  MessageCircle,
-} from 'lucide-react'
+import { ArrowRight, Clock, MapPin } from 'lucide-react'
+import { IconeInstagram, IconeWhatsApp } from './Icones'
 import PoweredNukze from '../components/PoweredNukze'
 import { rolaPara } from './Rolagem'
 import { linkZap, vai } from './dados'
@@ -76,8 +71,9 @@ export default function Rodape({ cfg, onQuero, toque }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
+                className="rd__rede rd__rede--zap"
               >
-                <MessageCircle size={18} />
+                <IconeWhatsApp size={20} />
               </a>
             )}
             {insta && (
@@ -86,8 +82,9 @@ export default function Rodape({ cfg, onQuero, toque }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
+                className="rd__rede rd__rede--insta"
               >
-                <Instagram size={18} />
+                <IconeInstagram size={19} />
               </a>
             )}
           </div>
@@ -126,7 +123,7 @@ export default function Rodape({ cfg, onQuero, toque }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <MessageCircle size={15} /> {cfg.whatsapp}
+              <IconeWhatsApp size={15} /> {cfg.whatsapp}
             </a>
           )}
           {insta && (
@@ -135,7 +132,7 @@ export default function Rodape({ cfg, onQuero, toque }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Instagram size={15} /> @{insta}
+              <IconeInstagram size={15} /> @{insta}
             </a>
           )}
           {cfg.cidade && (
