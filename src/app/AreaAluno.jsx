@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
 import {
+  BellRing,
+  CalendarPlus,
+  Camera,
   Check,
   Dumbbell,
   Droplets,
-  LineChart,
   LogOut,
   Play,
   Plus,
+  Ruler,
   Salad,
+  Scale,
   Target,
   Trash2,
 } from 'lucide-react'
@@ -24,7 +28,7 @@ import {
   useLoja,
   vai,
 } from './dados'
-import { GraficoPeso, HistoricoMedidas, NovaMedida, ResumoCorpo } from './Comum'
+import { Evolucao, Grafico, MEDIDAS, NovaMedida, ResumoCorpo } from './Comum'
 import Pulsa from './Pulsa'
 import Rolagem from './Rolagem'
 import Gif from './Gif'
@@ -38,9 +42,14 @@ import InstalaApp from './InstalaApp'
 const ABAS = [
   ['treino', Dumbbell, 'Treino'],
   ['dieta', Salad, 'Dieta'],
-  ['evolucao', LineChart, 'Evolução'],
+  ['peso', Scale, 'Peso'],
+  ['medidas', Ruler, 'Medidas'],
+  ['fotos', Camera, 'Fotos'],
   ['estrategias', Target, 'Metas'],
 ]
+
+// dias desde a última pesagem
+const ultPeso = (a) => [...a.medidas].reverse().find((m) => m.peso)?.data
 
 export default function AreaAluno({ id }) {
   const loja = useLoja()
@@ -90,6 +99,12 @@ export default function AreaAluno({ id }) {
           {aluno.objetivo} · {aluno.plano || aluno.modalidade}
         </p>
         <ResumoCorpo aluno={aluno} />
+        <AvisoPeso
+          aluno={aluno}
+          dias={loja.config.lembretePesoDias}
+          irPeso={() => setAba('peso')}
+          naAba={aba === 'peso'}
+        />
         <div className="pn-abas pa-abas" role="tablist">
           {ABAS.map(([k, I, t]) => (
             <button
@@ -105,23 +120,170 @@ export default function AreaAluno({ id }) {
         </div>
         {aba === 'treino' && <Treino aluno={aluno} />}
         {aba === 'dieta' && <Dieta aluno={aluno} />}
-        {aba === 'evolucao' && (
+        {aba === 'peso' && (
+          <Peso aluno={aluno} dias={loja.config.lembretePesoDias} />
+        )}
+        {aba === 'medidas' && (
           <>
             <section className="pn-caixa">
-              <h2>Registrar peso e medidas</h2>
+              <h2>Registrar medidas</h2>
+              <p className="pn-sub">
+                Meça sempre no mesmo horário, com a fita firme sem apertar.
+              </p>
               <NovaMedida aluno={aluno} />
             </section>
             <section className="pn-caixa">
-              <GraficoPeso medidas={aluno.medidas} />
-              <HistoricoMedidas aluno={aluno} />
+              <h2>Sua evolução</h2>
+              <Evolucao aluno={aluno} />
             </section>
-            <FotosAluno aluno={aluno} />
           </>
         )}
+        {aba === 'fotos' && <FotosAluno aluno={aluno} />}
         {aba === 'estrategias' && <Metas aluno={aluno} />}
       </main>
       <PoweredNukze className="pt-pnk" />
     </div>
+  )
+}
+
+// aviso no topo quando passou da hora de se pesar
+function AvisoPeso({ aluno, dias, irPeso, naAba }) {
+  const ult = ultPeso(aluno)
+  const faz = ult ? diasDesde(ult) : null
+  if (naAba || (faz !== null && faz < dias)) return null
+  return (
+    <button className="pa-aviso" onClick={irPeso}>
+      <BellRing size={18} />
+      <span>
+        <b>Hora de se pesar!</b>{' '}
+        {faz === null
+          ? 'Registre seu primeiro peso.'
+          : `Faz ${faz} dias desde a última pesagem.`}
+      </span>
+      <em>Registrar</em>
+    </button>
+  )
+}
+
+// lembrete no calendário do celular: arquivo .ics que repete a cada N dias
+function baixaLembrete(dias) {
+  const d = new Date()
+  d.setDate(d.getDate() + 1)
+  const ymd = d.toISOString().slice(0, 10).replace(/-/g, '')
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Mathias Ziegler//Area do aluno//PT',
+    'BEGIN:VEVENT',
+    'UID:pesagem-' + Date.now() + '@mathias',
+    'DTSTAMP:' +
+      new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) +
+      'Z',
+    `DTSTART:${ymd}T070000`,
+    `DTEND:${ymd}T071000`,
+    `RRULE:FREQ=DAILY;INTERVAL=${dias}`,
+    'SUMMARY:Hora de se pesar',
+    'DESCRIPTION:Em jejum\\, depois do banheiro. Registre na área do aluno.',
+    'BEGIN:VALARM',
+    'TRIGGER:PT0M',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Hora de se pesar',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n')
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
+  a.download = 'lembrete-pesagem.ics'
+  a.click()
+  URL.revokeObjectURL(a.href)
+}
+
+// aba Peso: registro rápido de peso e altura, próxima pesagem e gráfico
+function Peso({ aluno, dias }) {
+  const [peso, setPeso] = useState('')
+  const [altura, setAltura] = useState(aluno.altura || '')
+  const [ok, setOk] = useState(false)
+  const ult = ultPeso(aluno)
+  const prox = ult
+    ? new Date(new Date(ult + 'T12:00').getTime() + dias * 864e5)
+        .toISOString()
+        .slice(0, 10)
+    : hoje()
+  const num = (v) => +String(v).replace(',', '.')
+  return (
+    <>
+      <section className="pn-caixa pa-peso">
+        <h2>Registrar peso</h2>
+        <form
+          className="pa-peso__form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!num(peso)) return
+            mudaAluno(aluno.id, (a) => {
+              if (altura) a.altura = num(altura)
+              const i = a.medidas.findIndex((x) => x.data === hoje())
+              if (i >= 0) a.medidas[i].peso = num(peso)
+              else a.medidas.push({ data: hoje(), peso: num(peso) })
+              a.medidas.sort((x, y) => x.data.localeCompare(y.data))
+            })
+            setPeso('')
+            setOk(true)
+          }}
+        >
+          <label className="pa-peso__grande">
+            Peso de hoje
+            <span>
+              <input
+                inputMode="decimal"
+                value={peso}
+                onChange={(e) => {
+                  setOk(false)
+                  setPeso(e.target.value)
+                }}
+                placeholder="70,5"
+                required
+              />
+              kg
+            </span>
+          </label>
+          <label>
+            Altura (cm)
+            <input
+              inputMode="numeric"
+              value={altura}
+              onChange={(e) => setAltura(e.target.value)}
+              placeholder="170"
+            />
+          </label>
+          <button className="pn-bt pn-bt--grande" type="submit">
+            <Plus size={18} /> Salvar
+          </button>
+          {ok && <span className="pn-ok">Peso salvo!</span>}
+        </form>
+        <div className="pa-peso__lembrete">
+          <BellRing size={18} />
+          <span>
+            Pesagem a cada <b>{dias} dias</b>. Próxima:{' '}
+            <b>{diasDesde(prox) >= 0 ? 'hoje' : dataBR(prox)}</b>
+          </span>
+          <button
+            className="pn-bt pn-bt--linha"
+            onClick={() => baixaLembrete(dias)}
+          >
+            <CalendarPlus size={16} /> Lembrete no celular
+          </button>
+        </div>
+        <p className="pn-nota-peq">
+          Dica: pese em jejum, depois de ir ao banheiro, sempre na mesma
+          balança.
+        </p>
+      </section>
+      <section className="pn-caixa">
+        <h2>Seu peso</h2>
+        <Grafico medidas={aluno.medidas} m={MEDIDAS[0]} />
+      </section>
+    </>
   )
 }
 

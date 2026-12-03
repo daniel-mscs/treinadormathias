@@ -10,7 +10,15 @@ import {
   LayoutDashboard,
   MessageCircle,
   Plus,
-  RotateCcw,
+  BarChart3,
+  Briefcase,
+  Copy,
+  FileText,
+  Images,
+  LogOut,
+  RefreshCw,
+  Settings,
+  Wallet,
   Ruler,
   Salad,
   Search,
@@ -21,6 +29,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import { pergunta } from './Confirma'
 import PoweredNukze from '../components/PoweredNukze'
 import Marca from './Marca'
 import Rolagem from './Rolagem'
@@ -32,24 +41,38 @@ import {
   OBJETIVOS,
   dataBR,
   diasDesde,
+  linkZap,
+  logado,
   muda,
+  novoCodigo,
+  sai,
   mudaAluno,
   novoAluno,
-  restaura,
   uid,
-  ultimaMedida,
   useLoja,
   vai,
 } from './dados'
-import { GraficoPeso, HistoricoMedidas, NovaMedida, ResumoCorpo } from './Comum'
+import { Evolucao, NovaMedida, ResumoCorpo, ultimo } from './Comum'
+import Servicos from './Servicos'
+import Contratos from './Contratos'
+import Caixa from './Caixa'
+import Relatorios from './Relatorios'
+import Portfolio from './Portfolio'
+import Config from './Config'
+import Login from './Login'
 import { EditaAntesDepois } from './AntesDepois'
 
 // Painel do personal: visão geral, alunos (treino, dieta, medidas,
 // estratégias e dados de cada um) e pedidos do "Quero ser aluno".
-const zap = (fone, txt = '') =>
-  `https://wa.me/55${String(fone).replace(/\D/g, '')}${txt ? '?text=' + encodeURIComponent(txt) : ''}`
+const zap = linkZap
 
 export default function Painel() {
+  const [ok, setOk] = useState(logado)
+  if (!ok) return <Login pronto={() => setOk(true)} />
+  return <PainelDentro />
+}
+
+function PainelDentro() {
   const loja = useLoja()
   const [aba, setAba] = useState('resumo')
   const [alunoId, setAlunoId] = useState(null)
@@ -65,6 +88,12 @@ export default function Painel() {
     ['resumo', LayoutDashboard, 'Visão geral'],
     ['alunos', Users, 'Alunos'],
     ['pedidos', Inbox, 'Pedidos', novos],
+    ['contratos', FileText, 'Contratos'],
+    ['caixa', Wallet, 'Caixa'],
+    ['servicos', Briefcase, 'Serviços'],
+    ['portfolio', Images, 'Portfólio'],
+    ['relatorios', BarChart3, 'Relatórios'],
+    ['config', Settings, 'Configurações'],
   ]
 
   return (
@@ -94,15 +123,11 @@ export default function Painel() {
           <button onClick={() => vai('/')}>Ver o site</button>
           <button
             onClick={() => {
-              if (
-                confirm(
-                  'Voltar a demonstração ao começo? Tudo que você mudou some.',
-                )
-              )
-                restaura()
+              sai()
+              vai('/')
             }}
           >
-            <RotateCcw size={14} /> Restaurar demo
+            <LogOut size={14} /> Sair
           </button>
         </div>
       </aside>
@@ -116,6 +141,12 @@ export default function Painel() {
           <Aluno aluno={aluno} volta={() => setAlunoId(null)} />
         )}
         {aba === 'pedidos' && <Pedidos loja={loja} abre={abre} />}
+        {aba === 'contratos' && <Contratos loja={loja} />}
+        {aba === 'caixa' && <Caixa loja={loja} />}
+        {aba === 'servicos' && <Servicos loja={loja} />}
+        {aba === 'portfolio' && <Portfolio loja={loja} abre={abre} />}
+        {aba === 'relatorios' && <Relatorios loja={loja} />}
+        {aba === 'config' && <Config />}
         <PoweredNukze className="pt-pnk" />
       </main>
     </div>
@@ -128,8 +159,13 @@ function Resumo({ loja, abre, irPedidos }) {
     (s, a) => s + a.registros.filter((r) => diasDesde(r.data) < 7).length,
     0,
   )
-  const vencendo = ativos.filter((a) => diasDesde(a.vence) > -8)
-  const semPeso = ativos.filter((a) => diasDesde(ultimaMedida(a)?.data) >= 14)
+  const aviso = loja.config.avisoVencimentoDias
+  const vencendo = ativos
+    .filter((a) => diasDesde(a.vence) >= -aviso)
+    .sort((a, b) => a.vence.localeCompare(b.vence))
+  const pesoDias = loja.config.lembretePesoDias
+  const ultPeso = (a) => [...a.medidas].reverse().find((m) => m.peso)?.data
+  const semPeso = ativos.filter((a) => diasDesde(ultPeso(a)) >= pesoDias)
   const novos = loja.pedidos.filter((p) => p.status === 'novo')
   return (
     <>
@@ -148,13 +184,13 @@ function Resumo({ loja, abre, irPedidos }) {
           <b>{novos.length}</b>
         </button>
         <div>
-          <small>Planos vencendo (7 dias)</small>
+          <small>Planos vencendo ({aviso} dias)</small>
           <b>{vencendo.length}</b>
         </div>
       </div>
       <div className="pn-duas">
         <section className="pn-caixa">
-          <h2>Sem registrar peso há 14 dias ou mais</h2>
+          <h2>Sem se pesar há {pesoDias} dias ou mais</h2>
           {semPeso.length ? (
             semPeso.map((a) => (
               <div key={a.id} className="pn-linha">
@@ -162,8 +198,8 @@ function Resumo({ loja, abre, irPedidos }) {
                   {a.nome}
                 </button>
                 <span>
-                  {ultimaMedida(a)
-                    ? `último: ${dataBR(ultimaMedida(a).data)}`
+                  {ultPeso(a)
+                    ? `último: ${dataBR(ultPeso(a))}`
                     : 'nunca registrou'}
                 </span>
                 <a
@@ -195,10 +231,17 @@ function Resumo({ loja, abre, irPedidos }) {
                 <span>
                   {a.plano || 'sem plano'} · {dataBR(a.vence)}
                 </span>
+                <em className={diasDesde(a.vence) > 0 ? 'ruim' : 'atencao'}>
+                  {diasDesde(a.vence) > 0
+                    ? `venceu há ${diasDesde(a.vence)} dias`
+                    : `em ${-diasDesde(a.vence)} dias`}
+                </em>
               </div>
             ))
           ) : (
-            <p className="pn-vazio">Nenhum vencendo nesta semana.</p>
+            <p className="pn-vazio">
+              Nenhum vencendo nos próximos {aviso} dias.
+            </p>
           )}
         </section>
       </div>
@@ -250,8 +293,8 @@ function ListaAlunos({ loja, abre }) {
       </label>
       <div className="pn-alunos">
         {lista.map((a) => {
-          const u = ultimaMedida(a)
-          const venc = diasDesde(a.vence) > -8
+          const peso = ultimo(a, 'peso')
+          const venc = diasDesde(a.vence) >= -loja.config.avisoVencimentoDias
           return (
             <button
               key={a.id}
@@ -267,7 +310,7 @@ function ListaAlunos({ loja, abre }) {
                 </small>
               </div>
               <span className="pn-aluno__info">
-                {u?.peso ? `${u.peso} kg` : 'sem peso'}
+                {peso ? `${String(peso).replace('.', ',')} kg` : 'sem peso'}
                 {venc && <em>vence {dataBR(a.vence).slice(0, 5)}</em>}
               </span>
             </button>
@@ -303,7 +346,12 @@ function NovoAluno({ pronto, base = {} }) {
       </label>
       <label>
         WhatsApp
-        <input value={f.fone} onChange={set('fone')} inputMode="tel" />
+        <input
+          value={f.fone}
+          onChange={set('fone')}
+          inputMode="tel"
+          placeholder="(  ) 9 9999-9999"
+        />
       </label>
       <label>
         Objetivo
@@ -358,11 +406,11 @@ function Aluno({ aluno, volta }) {
           <div>
             <h1 className="pn-tit">{aluno.nome}</h1>
             <small>
-              {aluno.objetivo} · {aluno.modalidade} · código{' '}
-              <b>{aluno.codigo}</b>
+              {aluno.objetivo} · {aluno.modalidade}
             </small>
           </div>
         </div>
+        <CodigoAluno aluno={aluno} />
         <div className="pn-cab__bts">
           <button
             className="pn-bt pn-bt--linha"
@@ -405,8 +453,8 @@ function Aluno({ aluno, volta }) {
             <NovaMedida aluno={aluno} />
           </section>
           <section className="pn-caixa">
-            <GraficoPeso medidas={aluno.medidas} />
-            <HistoricoMedidas aluno={aluno} apaga />
+            <h2>Evolução</h2>
+            <Evolucao aluno={aluno} apaga />
           </section>
         </>
       )}
@@ -481,8 +529,14 @@ function EditaTreino({ aluno }) {
             {aluno.treinos.length > 1 && (
               <button
                 className="pn-bt pn-bt--perigo"
-                onClick={() => {
-                  if (!confirm(`Apagar o treino ${t.nome}?`)) return
+                onClick={async () => {
+                  if (
+                    !(await pergunta({
+                      titulo: `Apagar o treino ${t.nome}?`,
+                      sim: 'Apagar treino',
+                    }))
+                  )
+                    return
                   mudaAluno(aluno.id, (a) => {
                     a.treinos.splice(ti, 1)
                     a.treinos.forEach((x, i) => (x.nome = LETRAS[i]))
@@ -620,6 +674,58 @@ function EditaTreino({ aluno }) {
   )
 }
 
+// modelos de turnos da dieta: o personal escolhe um e depois ajusta
+const MODELOS_DIETA = [
+  [
+    '3 refeições',
+    [
+      ['07:00', 'Café da manhã'],
+      ['12:30', 'Almoço'],
+      ['19:30', 'Jantar'],
+    ],
+  ],
+  [
+    '4 refeições',
+    [
+      ['07:00', 'Café da manhã'],
+      ['12:30', 'Almoço'],
+      ['16:00', 'Lanche da tarde'],
+      ['19:30', 'Jantar'],
+    ],
+  ],
+  [
+    '5 refeições',
+    [
+      ['07:00', 'Café da manhã'],
+      ['10:00', 'Lanche da manhã'],
+      ['12:30', 'Almoço'],
+      ['16:00', 'Lanche da tarde'],
+      ['19:30', 'Jantar'],
+    ],
+  ],
+  [
+    '6 refeições',
+    [
+      ['07:00', 'Café da manhã'],
+      ['10:00', 'Lanche da manhã'],
+      ['12:30', 'Almoço'],
+      ['16:00', 'Lanche da tarde'],
+      ['19:30', 'Jantar'],
+      ['22:00', 'Ceia'],
+    ],
+  ],
+  [
+    'Com pré e pós-treino',
+    [
+      ['07:00', 'Café da manhã'],
+      ['12:30', 'Almoço'],
+      ['17:00', 'Pré-treino'],
+      ['19:30', 'Pós-treino'],
+      ['22:00', 'Ceia'],
+    ],
+  ],
+]
+
 function EditaDieta({ aluno }) {
   const d = aluno.dieta
   const m = (fn) => mudaAluno(aluno.id, (a) => fn(a.dieta))
@@ -664,6 +770,39 @@ function EditaDieta({ aluno }) {
       </section>
       <section className="pn-caixa">
         <h2>Refeições</h2>
+        <p className="pn-sub">
+          Comece por um modelo e ajuste: nome, horário e ordem de cada refeição
+          são livres. O que já estava escrito numa refeição de mesmo nome é
+          mantido.
+        </p>
+        <div className="pn-chips">
+          {MODELOS_DIETA.map(([nome, refs]) => (
+            <button
+              key={nome}
+              className="pn-chip"
+              onClick={async () =>
+                (!d.refeicoes.length ||
+                  (await pergunta({
+                    titulo: `Usar o modelo "${nome}"?`,
+                    texto: 'As refeições atuais são trocadas pelas do modelo.',
+                    sim: 'Usar modelo',
+                    perigo: false,
+                  }))) &&
+                m((x) => {
+                  const antes = x.refeicoes
+                  x.refeicoes = refs.map(([hora, n]) => ({
+                    id: uid(),
+                    hora,
+                    nome: n,
+                    itens: antes.find((r) => r.nome === n)?.itens || '',
+                  }))
+                })
+              }
+            >
+              {nome}
+            </button>
+          ))}
+        </div>
         <div className="pn-refs">
           {d.refeicoes.map((r, i) => (
             <div key={r.id} className="pn-ref">
@@ -692,13 +831,41 @@ function EditaDieta({ aluno }) {
                 }
                 placeholder="Alimentos e quantidades"
               />
-              <button
-                className="pn-icone"
-                aria-label="Apagar refeição"
-                onClick={() => m((x) => x.refeicoes.splice(i, 1))}
-              >
-                <Trash2 size={15} />
-              </button>
+              <div className="pn-ref__bts">
+                <button
+                  className="pn-icone"
+                  aria-label="Subir refeição"
+                  disabled={i === 0}
+                  onClick={() =>
+                    m((x) => {
+                      const [r] = x.refeicoes.splice(i, 1)
+                      x.refeicoes.splice(i - 1, 0, r)
+                    })
+                  }
+                >
+                  <ArrowUp size={15} />
+                </button>
+                <button
+                  className="pn-icone"
+                  aria-label="Descer refeição"
+                  disabled={i === d.refeicoes.length - 1}
+                  onClick={() =>
+                    m((x) => {
+                      const [r] = x.refeicoes.splice(i, 1)
+                      x.refeicoes.splice(i + 1, 0, r)
+                    })
+                  }
+                >
+                  <ArrowDown size={15} />
+                </button>
+                <button
+                  className="pn-icone"
+                  aria-label="Apagar refeição"
+                  onClick={() => m((x) => x.refeicoes.splice(i, 1))}
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -802,6 +969,61 @@ function EditaEstrategias({ aluno }) {
   )
 }
 
+// código de acesso: aleatório, dá pra gerar outro e mandar no WhatsApp
+function CodigoAluno({ aluno }) {
+  const [copiou, setCopiou] = useState(false)
+  const site = location.origin + location.pathname
+  const msg = `Oi ${aluno.nome.split(' ')[0]}! Tua área do aluno: ${site}#/alunos\nTeu código de acesso: ${aluno.codigo}`
+  return (
+    <div className="pn-codigo">
+      <small>Código de acesso</small>
+      <b>{aluno.codigo}</b>
+      <div>
+        <button
+          className="pn-icone"
+          title="Copiar"
+          aria-label="Copiar código"
+          onClick={() => {
+            navigator.clipboard?.writeText(aluno.codigo)
+            setCopiou(true)
+            setTimeout(() => setCopiou(false), 1500)
+          }}
+        >
+          {copiou ? <Check size={15} /> : <Copy size={15} />}
+        </button>
+        <button
+          className="pn-icone"
+          title="Gerar outro código"
+          aria-label="Gerar outro código"
+          onClick={async () =>
+            (await pergunta({
+              titulo: 'Gerar um código novo?',
+              texto:
+                'O código antigo para de funcionar. Mande o novo pro aluno.',
+              sim: 'Gerar novo',
+              perigo: false,
+            })) && mudaAluno(aluno.id, (a) => (a.codigo = novoCodigo()))
+          }
+        >
+          <RefreshCw size={15} />
+        </button>
+        {aluno.fone && (
+          <a
+            className="pn-icone"
+            title="Mandar no WhatsApp"
+            aria-label="Mandar código no WhatsApp"
+            href={zap(aluno.fone, msg)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MessageCircle size={15} />
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function EditaDados({ aluno, volta }) {
   const m = (k) => (v) => mudaAluno(aluno.id, (a) => (a[k] = v))
   return (
@@ -809,15 +1031,11 @@ function EditaDados({ aluno, volta }) {
       <div className="pn-form pn-form--grade">
         <Campo rotulo="Nome" valor={aluno.nome} grava={m('nome')} />
         <Campo
-          rotulo="Código de acesso do aluno"
-          valor={aluno.codigo}
-          grava={(v) => m('codigo')(v.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
-        />
-        <Campo
           rotulo="WhatsApp"
           valor={aluno.fone}
           grava={m('fone')}
           inputMode="tel"
+          placeholder="(  ) 9 9999-9999"
         />
         <label>
           Objetivo
@@ -867,8 +1085,15 @@ function EditaDados({ aluno, volta }) {
       </label>
       <button
         className="pn-bt pn-bt--perigo"
-        onClick={() => {
-          if (!confirm(`Apagar ${aluno.nome} e todo o histórico?`)) return
+        onClick={async () => {
+          if (
+            !(await pergunta({
+              titulo: `Apagar ${aluno.nome}?`,
+              texto: 'Treinos, dieta, medidas e fotos somem junto.',
+              sim: 'Apagar aluno',
+            }))
+          )
+            return
           muda((s) => (s.alunos = s.alunos.filter((a) => a.id !== aluno.id)))
           volta()
         }}

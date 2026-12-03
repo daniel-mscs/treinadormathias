@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react'
+import { pergunta } from './Confirma'
 import { dataBR, hoje, mudaAluno, uid, useLoja } from './dados'
 import Pulsa from './Pulsa'
 
@@ -297,15 +298,20 @@ function Galeria({ aluno, marca }) {
                 </>
               )}
               <button
+                className="ad-apaga"
                 aria-label="Apagar foto"
-                onClick={() =>
-                  confirm('Apagar essa foto?') &&
+                onClick={async () =>
+                  (await pergunta({
+                    titulo: 'Apagar essa foto?',
+                    texto: `Foto de ${dataBR(f.data)}. Se ela estiver no antes e depois do site, sai de lá também.`,
+                    sim: 'Apagar foto',
+                  })) &&
                   mudaAluno(aluno.id, (a) => {
                     a.fotos = a.fotos.filter((x) => x.id !== f.id)
                   })
                 }
               >
-                <Trash2 size={14} />
+                <Trash2 size={14} /> Apagar
               </button>
             </div>
           </li>

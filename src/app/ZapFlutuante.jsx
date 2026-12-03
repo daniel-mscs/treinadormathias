@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 
-// Botão flutuante do WhatsApp do Mathias (canto de baixo, à esquerda: na
-// direita fica o botão de ajuste da rolagem). A cada 20 s aparece um balão
+// Botão flutuante do WhatsApp do Mathias (canto de baixo, à direita). O número vem das Configurações do painel. A cada 20 s aparece um balão
 // curto do lado do botão por 6 s. Fechar o balão para os avisos.
-const ZAP = '5548988681188'
 const MENSAGENS = [
   'Dúvida sobre os planos? Me chama aqui.',
   'A primeira avaliação é por minha conta.',
@@ -13,7 +11,7 @@ const MENSAGENS = [
 ]
 const MSG_PADRAO = 'Oi Mathias! Vi teu site e quero saber mais sobre o treino.'
 
-export default function ZapFlutuante() {
+export default function ZapFlutuante({ fone }) {
   const [i, setI] = useState(-1) // -1 = sem balão
   const [parou, setParou] = useState(false)
 
@@ -34,7 +32,7 @@ export default function ZapFlutuante() {
     }
   }, [parou])
 
-  const link = `https://wa.me/${ZAP}?text=${encodeURIComponent(MSG_PADRAO)}`
+  const link = `https://wa.me/55${String(fone || '').replace(/\D/g, '')}?text=${encodeURIComponent(MSG_PADRAO)}`
   return (
     <div className="pt-zap">
       <a
