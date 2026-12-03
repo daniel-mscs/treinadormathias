@@ -382,7 +382,7 @@ export const MOVIMENTOS = {
 // Exercícios com vídeo real (public/ex/<chave>.mp4, feitos com
 // scripts/exercicio.sh a partir dos vídeos do Flow). Quem está aqui usa o
 // vídeo; o resto usa o boneco animado até ganhar vídeo.
-export const VIDEOS = ['terra', 'supino']
+export const VIDEOS = ['terra', 'supino', 'agachamento', 'remada', 'elevacao']
 export const VIDEO_TERRA = 'video:terra'
 export const ehVideo = (f) => String(f || '').startsWith('video:')
 export const nomeFonte = (f) => {
@@ -475,10 +475,31 @@ export const VARIANTES = {
   mesaFlexora: [/mesa flexora|flexora deitad/, 'Mesa flexora'],
 }
 
+// variações que são outro movimento (não podem mostrar o vídeo da família)
+const MOVIMENTO_PROPRIO = [
+  'elevacaoFrontal',
+  'crucifixo',
+  'voador',
+  'remadaBaixa',
+  'remadaMaquina',
+  'tricepsFrances',
+  'tricepsTesta',
+  'mesaFlexora',
+  'panturrilhaSentado',
+  'aducao',
+]
+
 export function achaMovimento(nome) {
   const n = limpa(nome)
   for (const [k, [re]] of Object.entries(VARIANTES))
-    if (re.test(n) && VIDEOS.includes(k)) return 'video:' + k
+    if (re.test(n)) {
+      if (VIDEOS.includes(k)) return 'video:' + k
+      // movimento diferente da família: não usa o vídeo da família
+      if (MOVIMENTO_PROPRIO.includes(k)) {
+        for (const [re2, fam] of REGRAS) if (re2.test(n)) return fam
+      }
+      break
+    }
   for (const [re, k] of REGRAS)
     if (re.test(n)) return VIDEOS.includes(k) ? 'video:' + k : k
   return 'generico'
