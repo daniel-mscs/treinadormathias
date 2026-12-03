@@ -1612,8 +1612,9 @@ html.pt-trava .pt-zap {
   position: absolute;
   inset: 0;
   border-radius: 50%;
+  /* gira só o ângulo do gradiente (girar o elemento alargava a página) */
   background: conic-gradient(
-    from 0deg,
+    from var(--mz-ang),
     #d8b65e,
     #fff3c4,
     #6e4a0c,
@@ -1628,9 +1629,14 @@ html.pt-trava .pt-zap {
   filter: blur(26px);
   opacity: 0.55;
 }
+@property --mz-ang {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
 @keyframes mz-gira {
   to {
-    transform: rotate(1turn);
+    --mz-ang: 360deg;
   }
 }
 .pt-foto__anel {
@@ -2109,5 +2115,48 @@ html.pt-trava .pt-zap {
   .cel__corpo,
   .pa-aviso svg {
     animation: none !important;
+  }
+}
+
+/* nada empurra a página pro lado no celular */
+.pt,
+.pt-sobrepersonal {
+  overflow-x: clip;
+}
+
+/* ícones oficiais no rodapé */
+.rd__redes a.rd__rede--insta {
+  border: 0;
+  color: #fff;
+  background: radial-gradient(
+    circle at 30% 107%,
+    #fdf497 0%,
+    #fdf497 5%,
+    #fd5949 45%,
+    #d6249f 60%,
+    #285aeb 90%
+  );
+}
+.rd__redes a.rd__rede--zap {
+  border: 0;
+  color: #fff;
+  background: #25d366;
+}
+.rd__redes a.rd__rede--insta:hover,
+.rd__redes a.rd__rede--zap:hover {
+  filter: brightness(1.12);
+  color: #fff;
+}
+
+/* celular: marca e "powered by" centralizados */
+@media (max-width: 759px) {
+  .rd__marca {
+    justify-items: center;
+    text-align: center;
+  }
+  .rd__base {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
   }
 }
