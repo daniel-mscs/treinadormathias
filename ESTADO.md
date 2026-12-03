@@ -64,7 +64,9 @@ Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primei
 - SQL em `supabase/` (testado num Postgres local com o esquema do Supabase simulado):
   - `00-confere-antes.sql`: só leitura; lista as regras (RLS) de todas as tabelas. Como o login (auth.users) é o mesmo pra todas as empresas, nenhuma regra da Nukze/Rezenha pode liberar dados só por "estar logado".
   - `01-mathias.sql`: tabelas `mz_*`, RLS (equipe do Mathias = quem está em `mz_equipe`), funções do aluno pelo código (`mz_aluno`, `mz_aluno_medida`, `mz_aluno_treino`, `mz_aluno_metas`, `mz_aluno_foto`, `mz_aluno_apaga_foto`, `mz_aluno_autoriza`) e `mz_resultados` (antes e depois publicados). Fotos guardadas reduzidas na tabela (só saem pelas funções e pelo painel). Pode rodar de novo sem erro.
-  - `02-equipe.sql`: põe os logins (Authentication > Users) na equipe.
+  - `02-equipe.sql`: põe o login do Mathias na equipe. O Daniel não entra na lista: `mz_eh_equipe()` também libera o dono da Nukze (`nukze_eh_dono()`), pra suporte invisível.
+- **Fotos dos alunos fora do Supabase**: `mz_fotos` guarda só a `chave` do arquivo; a imagem vai pro **Cloudflare R2** (bucket privado). O worker do site sobe e entrega a imagem e pergunta `mz_foto_pode(chave, codigo)` antes de mostrar. Falta: o Daniel ativar o R2 e criar o bucket; o worker ganhar o código das rotas `/api/foto`.
+- Imagens do site (logo, exercícios, foto do Mathias) ficam no próprio repo (`public/`), servidas pela Cloudflare.
 - Falta: o Daniel rodar os SQLs, pôr `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` nas variáveis de build do worker na Cloudflare, e o app trocar o localStorage pelo Supabase.
 
 ## Pendências

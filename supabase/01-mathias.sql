@@ -4,7 +4,10 @@
 -- no SQL Editor.
 --
 -- Quem acessa o quê:
---  · Painel (Mathias e Daniel): login do Supabase + estar na tabela mz_equipe.
+--  · Painel: login do Supabase + estar na tabela mz_equipe (o Mathias).
+--    O dono da Nukze (nukze_eh_dono) também entra, pra dar suporte, sem
+--    aparecer na lista de equipe do Mathias.
+--  · Fotos: a imagem fica no Cloudflare R2; aqui só o nome do arquivo (chave).
 --  · Aluno: sem login, só com o código de acesso, pelas funções mz_aluno_*.
 --  · Site (qualquer visitante): lê serviços ativos, configurações públicas e os
 --    antes e depois publicados; manda pedido "Quero ser aluno".
@@ -73,13 +76,13 @@ create table if not exists public.mz_registros (
   criado_em timestamptz not null default now()
 );
 
--- fotos reduzidas (até ~900 px, jpeg) guardadas como texto: só saem pelas
--- funções e pelo painel, nunca por um link público
+-- fotos de evolução: a imagem fica no Cloudflare R2 (privado); aqui só a
+-- chave do arquivo. O site do Mathias entrega a imagem só pra quem pode ver.
 create table if not exists public.mz_fotos (
   id        uuid primary key default gen_random_uuid(),
   aluno_id  uuid not null references public.mz_alunos (id) on delete cascade,
   data      date not null,
-  img       text not null check (length(img) < 2000000),
+  chave     text not null unique check (chave ~ '^[a-z0-9-]{36}\.jpg$'),
   de        text not null default 'aluno' check (de in ('aluno', 'personal')),
   criado_em timestamptz not null default now()
 );
@@ -125,11 +128,13 @@ create index if not exists mz_fotos_aluno on public.mz_fotos (aluno_id, data);
 create index if not exists mz_caixa_data on public.mz_caixa (data);
 
 -- ===================== quem é da equipe do Mathias =====================
+-- o Mathias (mz_equipe) ou o dono da Nukze (suporte, sem aparecer na lista)
 create or replace function public.mz_eh_equipe()
 returns boolean
 language sql stable security definer set search_path = public
 as $$
   select exists (select 1 from public.mz_equipe where user_id = auth.uid())
+      or public.nukze_eh_dono()
 $$;
 
 -- ===================== RLS =====================
@@ -183,7 +188,7 @@ as $$
                          from mz_medidas m where m.aluno_id = a.id), '[]'::jsonb),
     'registros', coalesce((select jsonb_agg(to_jsonb(r) - 'aluno_id' order by r.data)
                            from mz_registros r where r.aluno_id = a.id), '[]'::jsonb),
-    'fotos', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'data', f.data, 'img', f.img, 'de', f.de) order by f.data)
+    'fotos', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'data', f.data, 'chave', f.chave, 'de', f.de) order by f.data)
                        from mz_fotos f where f.aluno_id = a.id), '[]'::jsonb),
     'config', (select dados from mz_config where id = 1)
   )
@@ -243,8 +248,9 @@ begin
   update mz_alunos set estrategias = v_nova where id = v_id;
 end $$;
 
--- foto de evolução enviada pelo aluno
-create or replace function public.mz_aluno_foto(p_codigo text, p_data date, p_img text)
+-- foto de evolução enviada pelo aluno: o site sobe a imagem no R2 com uma
+-- chave nova e registra aqui (o código do aluno é conferido)
+create or replace function public.mz_aluno_foto(p_codigo text, p_data date, p_chave text)
 returns uuid
 language plpgsql security definer set search_path = public
 as $$
@@ -252,20 +258,40 @@ declare v_id uuid; v_foto uuid;
 begin
   select id into v_id from mz_alunos where codigo = upper(trim(p_codigo)) and ativo;
   if v_id is null then raise exception 'codigo invalido'; end if;
-  if p_img not like 'data:image/jpeg;base64,%' then raise exception 'imagem invalida'; end if;
   if (select count(*) from mz_fotos where aluno_id = v_id) >= 60 then raise exception 'limite de fotos'; end if;
-  insert into mz_fotos (aluno_id, data, img, de) values (v_id, p_data, p_img, 'aluno') returning id into v_foto;
+  insert into mz_fotos (aluno_id, data, chave, de) values (v_id, p_data, p_chave, 'aluno') returning id into v_foto;
   return v_foto;
 end $$;
 
+-- apaga a foto do aluno e devolve a chave (o site apaga o arquivo do R2)
 create or replace function public.mz_aluno_apaga_foto(p_codigo text, p_foto uuid)
-returns void
+returns text
 language plpgsql security definer set search_path = public
 as $$
+declare v_chave text;
 begin
   delete from mz_fotos f using mz_alunos a
-  where f.id = p_foto and f.aluno_id = a.id and a.codigo = upper(trim(p_codigo));
+  where f.id = p_foto and f.aluno_id = a.id and a.codigo = upper(trim(p_codigo))
+  returning f.chave into v_chave;
+  return v_chave;
 end $$;
+
+-- o site pergunta antes de entregar uma imagem do R2: pode se for do aluno
+-- do código, se a foto está publicada no site, ou se é a equipe logada
+create or replace function public.mz_foto_pode(p_chave text, p_codigo text default null)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from mz_fotos f join mz_alunos a on a.id = f.aluno_id
+    where f.chave = p_chave and (
+      (p_codigo is not null and a.codigo = upper(trim(p_codigo)) and a.ativo)
+      or (a.ativo and a.autoriza_fotos and coalesce((a.ad->>'publicar')::boolean, false)
+          and f.id::text in (a.ad->>'antes', a.ad->>'depois'))
+      or public.mz_eh_equipe()
+    )
+  )
+$$;
 
 -- autorização de uso das fotos no site (desmarcar tira do site na hora)
 create or replace function public.mz_aluno_autoriza(p_codigo text, p_sim boolean)
@@ -289,8 +315,8 @@ as $$
     'objetivo', a.objetivo,
     'semRosto', coalesce((a.ad->>'semRosto')::boolean, false),
     'legenda', coalesce(a.ad->>'legenda', ''),
-    'antes', jsonb_build_object('data', fa.data, 'img', fa.img),
-    'depois', jsonb_build_object('data', fd.data, 'img', fd.img)
+    'antes', jsonb_build_object('data', fa.data, 'chave', fa.chave),
+    'depois', jsonb_build_object('data', fd.data, 'chave', fd.chave)
   )), '[]'::jsonb)
   from mz_alunos a
   join mz_fotos fa on fa.id::text = a.ad->>'antes' and fa.aluno_id = a.id
@@ -307,6 +333,7 @@ revoke all on function public.mz_aluno_foto(text, date, text) from public;
 revoke all on function public.mz_aluno_apaga_foto(text, uuid) from public;
 revoke all on function public.mz_aluno_autoriza(text, boolean) from public;
 revoke all on function public.mz_resultados() from public;
+revoke all on function public.mz_foto_pode(text, text) from public;
 grant execute on function public.mz_aluno(text) to anon, authenticated;
 grant execute on function public.mz_aluno_medida(text, date, jsonb, numeric) to anon, authenticated;
 grant execute on function public.mz_aluno_treino(text, text, int, int, boolean) to anon, authenticated;
@@ -315,6 +342,7 @@ grant execute on function public.mz_aluno_foto(text, date, text) to anon, authen
 grant execute on function public.mz_aluno_apaga_foto(text, uuid) to anon, authenticated;
 grant execute on function public.mz_aluno_autoriza(text, boolean) to anon, authenticated;
 grant execute on function public.mz_resultados() to anon, authenticated;
+grant execute on function public.mz_foto_pode(text, text) to anon, authenticated;
 grant execute on function public.mz_eh_equipe() to authenticated;
 
 -- configuração inicial (o painel completa o resto)
