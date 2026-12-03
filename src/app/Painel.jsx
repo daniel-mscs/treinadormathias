@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowDown,
   ArrowLeft,
@@ -44,8 +44,10 @@ import {
   OBJETIVOS,
   dataBR,
   diasDesde,
+  iniciaEquipe,
   linkZap,
   logado,
+  modoOnline,
   muda,
   novoCodigo,
   sai,
@@ -64,6 +66,7 @@ import Portfolio from './Portfolio'
 import Config from './Config'
 import Suporte from './Suporte'
 import Login from './Login'
+import { saiEquipe, sessaoEquipe } from './banco'
 import { EditaAntesDepois } from './AntesDepois'
 
 // Painel do personal: visão geral, alunos (treino, dieta, medidas,
@@ -71,8 +74,38 @@ import { EditaAntesDepois } from './AntesDepois'
 const zap = linkZap
 
 export default function Painel() {
-  const [ok, setOk] = useState(logado)
-  if (!ok) return <Login pronto={() => setOk(true)} />
+  // offline: login local; online: sessão do Supabase + estar na equipe
+  const [ok, setOk] = useState(modoOnline ? null : logado)
+  const [falhou, setFalhou] = useState('')
+  const abre = () =>
+    modoOnline
+      ? iniciaEquipe()
+          .then(() => setOk(true))
+          .catch((e) => {
+            console.error(e)
+            setFalhou('Não deu pra carregar o painel. Tente de novo.')
+            setOk(false)
+          })
+      : setOk(true)
+  useEffect(() => {
+    if (!modoOnline) return
+    sessaoEquipe()
+      .then((s) => (s ? abre() : setOk(false)))
+      .catch(() => setOk(false))
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  if (ok === null)
+    return (
+      <div className="pn pn-vazio-tela">
+        <span className="pn-gira" aria-label="Carregando" />
+      </div>
+    )
+  if (!ok)
+    return (
+      <>
+        <Login pronto={abre} />
+        {falhou && <p className="lg-falha">{falhou}</p>}
+      </>
+    )
   return <PainelDentro />
 }
 
@@ -127,9 +160,11 @@ function PainelDentro() {
         <div className="pn-lado__pe">
           <button onClick={() => vai('/')}>Ver o site</button>
           <button
-            onClick={() => {
-              sai()
+            onClick={async () => {
+              if (modoOnline) await saiEquipe()
+              else sai()
               vai('/')
+              if (modoOnline) location.reload()
             }}
           >
             <LogOut size={14} /> Sair

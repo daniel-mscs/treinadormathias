@@ -16,7 +16,7 @@ import { pergunta } from './Confirma'
 import Gif from './Gif'
 import Pulsa from './Pulsa'
 import { fonteGif } from './movimentos'
-import { hoje, mudaAluno } from './dados'
+import { hoje, mudaAluno, uid } from './dados'
 
 // Treino guiado (área do aluno): um exercício por vez, com o GIF grande,
 // série por série. Marcou a série, começa o descanso (com bipe e vibração
@@ -338,6 +338,7 @@ export default function Guiado({ aluno, treino, fecha }) {
               onClick={() => {
                 mudaAluno(aluno.id, (a) =>
                   a.registros.push({
+                    id: uid(),
                     data: hoje(),
                     treino: treino.nome,
                     duracao,

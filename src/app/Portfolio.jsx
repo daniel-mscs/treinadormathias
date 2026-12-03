@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { EyeOff, Globe, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { dataBR, mudaAluno } from './dados'
-import { Comparador, parDoAluno, sugereLegenda } from './AntesDepois'
+import { Comparador, Foto, parDoAluno, sugereLegenda } from './AntesDepois'
 
 // Meu portfólio: tudo que os alunos enviaram fica guardado aqui. Cada aluno
 // com 2 fotos ou mais vira um antes e depois; o Mathias escolhe quais
@@ -74,16 +74,14 @@ export default function Portfolio({ loja, abre }) {
               </div>
               {par ? (
                 <Comparador
-                  antes={<img src={par.antes.img} alt="" draggable="false" />}
-                  depois={<img src={par.depois.img} alt="" draggable="false" />}
+                  antes={<Foto f={par.antes} />}
+                  depois={<Foto f={par.depois} />}
                   semRosto={ad.semRosto}
                 />
               ) : (
-                <img
-                  className="pf__uma"
-                  src={a.fotos[0].img}
-                  alt={`Foto de ${a.nome}`}
-                />
+                <span className="pf__uma">
+                  <Foto f={a.fotos[0]} alt={`Foto de ${a.nome}`} />
+                </span>
               )}
               <small className="pf__leg">
                 {par
@@ -93,12 +91,9 @@ export default function Portfolio({ loja, abre }) {
               </small>
               <div className="pf__fotos">
                 {a.fotos.map((f) => (
-                  <img
-                    key={f.id}
-                    src={f.img}
-                    alt={`Foto de ${dataBR(f.data)}`}
-                    title={dataBR(f.data)}
-                  />
+                  <span key={f.id} title={dataBR(f.data)}>
+                    <Foto f={f} alt={`Foto de ${dataBR(f.data)}`} />
+                  </span>
                 ))}
               </div>
               {par && (

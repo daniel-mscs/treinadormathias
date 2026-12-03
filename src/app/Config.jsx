@@ -12,6 +12,7 @@ import {
   apagaConta,
   confere,
   criaConta,
+  modoOnline,
   muda,
   quemEntrou,
   restaura,
@@ -20,6 +21,7 @@ import {
   vai,
 } from './dados'
 import { pergunta } from './Confirma'
+import { removeEquipe, saiEquipe, trocaSenha } from './banco'
 
 // Configurações: dados de contato (usados no site), horário de atendimento,
 // lembretes, senha do painel e cópia de segurança dos dados.
@@ -148,8 +150,17 @@ export default function Config() {
         </div>
       </section>
 
-      <Senha email={quemEntrou()} />
-      <Acessos contas={loja.contas} />
+      {modoOnline ? (
+        <>
+          <SenhaOnline />
+          <AcessosOnline equipe={loja.equipe} />
+        </>
+      ) : (
+        <>
+          <Senha email={quemEntrou()} />
+          <Acessos contas={loja.contas} />
+        </>
+      )}
       <Dados />
     </>
   )
@@ -316,6 +327,117 @@ function Acessos({ contas }) {
   )
 }
 
+// online: senha do login do Supabase
+function SenhaOnline() {
+  const [f, setF] = useState({ nova: '', repete: '' })
+  const [msg, setMsg] = useState('')
+  const set = (k) => (e) => {
+    setMsg('')
+    setF((x) => ({ ...x, [k]: e.target.value }))
+  }
+  return (
+    <section className="pn-caixa">
+      <h2>Acesso ao painel</h2>
+      <p className="pn-sub">
+        Pra abrir o painel pelo site, toque 5 vezes no logo.
+      </p>
+      <form
+        className="pn-form pn-form--linha"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (f.nova.length < 8)
+            return setMsg('A nova senha precisa de 8 caracteres ou mais.')
+          if (f.nova !== f.repete)
+            return setMsg('As senhas novas não são iguais.')
+          const erro = await trocaSenha(f.nova)
+          if (erro) return setMsg(erro)
+          setF({ nova: '', repete: '' })
+          setMsg('Senha trocada!')
+        }}
+      >
+        <label>
+          Nova senha
+          <input
+            type="password"
+            value={f.nova}
+            onChange={set('nova')}
+            autoComplete="new-password"
+          />
+        </label>
+        <label>
+          Repita a nova
+          <input
+            type="password"
+            value={f.repete}
+            onChange={set('repete')}
+            autoComplete="new-password"
+          />
+        </label>
+        <button className="pn-bt" type="submit">
+          <KeyRound size={16} /> Trocar senha
+        </button>
+        {msg && <span className="pn-ok">{msg}</span>}
+      </form>
+      <button
+        className="pn-bt pn-bt--linha"
+        onClick={async () => {
+          await saiEquipe()
+          vai('/')
+          location.reload()
+        }}
+      >
+        <LogOut size={16} /> Sair do painel
+      </button>
+    </section>
+  )
+}
+
+// online: quem está na equipe (mz_equipe). Login novo é criado pela Nukze.
+function AcessosOnline({ equipe }) {
+  return (
+    <section className="pn-caixa">
+      <h2>Quem acessa o painel</h2>
+      <div className="cf-contas">
+        {equipe.map((c) => (
+          <div key={c.user_id} className="pn-linha">
+            <span className="pn-avatar">
+              {(c.nome || c.email || '?')[0].toUpperCase()}
+            </span>
+            <span className="cf-contas__quem">
+              <b>{c.nome || c.email.split('@')[0]}</b>
+              <small>{c.email}</small>
+            </span>
+            <button
+              className="pn-icone"
+              aria-label={`Remover acesso de ${c.email}`}
+              onClick={async () => {
+                if (
+                  !(await pergunta({
+                    titulo: 'Remover este acesso?',
+                    texto: `${c.email} não vai mais conseguir entrar no painel.`,
+                    sim: 'Remover',
+                  }))
+                )
+                  return
+                await removeEquipe(c.user_id)
+                muda((s) => {
+                  s.equipe = s.equipe.filter((x) => x.user_id !== c.user_id)
+                })
+              }}
+            >
+              <Trash2 size={15} />
+            </button>
+          </div>
+        ))}
+      </div>
+      <p className="pn-sub">
+        Pra dar acesso a mais alguém (um estagiário, por exemplo), fale com o
+        suporte na aba Suporte que a gente cria o login.
+      </p>
+    </section>
+  )
+}
+
 function Dados() {
   const loja = useLoja()
   const arq = useRef(null)
@@ -324,15 +446,16 @@ function Dados() {
     <section className="pn-caixa">
       <h2>Cópia de segurança</h2>
       <p className="pn-sub">
-        Por enquanto os dados ficam salvos neste aparelho. Baixe uma cópia de
-        vez em quando.
+        {modoOnline
+          ? 'Os dados ficam salvos no banco. Se quiser, baixe uma cópia pra guardar.'
+          : 'Por enquanto os dados ficam salvos neste aparelho. Baixe uma cópia de vez em quando.'}
       </p>
       <div className="pn-chips">
         <button
           className="pn-bt pn-bt--linha"
           onClick={() => {
             const b = new Blob(
-              [JSON.stringify({ ...loja, contas: [] }, null, 1)],
+              [JSON.stringify({ ...loja, contas: [], equipe: [] }, null, 1)],
               { type: 'application/json' },
             )
             const a = document.createElement('a')
@@ -344,57 +467,61 @@ function Dados() {
         >
           <Download size={16} /> Baixar cópia
         </button>
-        <button
-          className="pn-bt pn-bt--linha"
-          onClick={() => arq.current?.click()}
-        >
-          <Upload size={16} /> Restaurar cópia
-        </button>
-        <input
-          ref={arq}
-          type="file"
-          accept="application/json"
-          hidden
-          onChange={async (e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (!f) return
-            try {
-              const d = JSON.parse(await f.text())
-              if (!Array.isArray(d.alunos)) throw new Error()
-              if (
-                await pergunta({
-                  titulo: 'Restaurar esta cópia?',
+        {!modoOnline && (
+          <>
+            <button
+              className="pn-bt pn-bt--linha"
+              onClick={() => arq.current?.click()}
+            >
+              <Upload size={16} /> Restaurar cópia
+            </button>
+            <input
+              ref={arq}
+              type="file"
+              accept="application/json"
+              hidden
+              onChange={async (e) => {
+                const f = e.target.files?.[0]
+                e.target.value = ''
+                if (!f) return
+                try {
+                  const d = JSON.parse(await f.text())
+                  if (!Array.isArray(d.alunos)) throw new Error()
+                  if (
+                    await pergunta({
+                      titulo: 'Restaurar esta cópia?',
+                      texto:
+                        'Os dados atuais do painel são trocados pelos da cópia.',
+                      sim: 'Restaurar',
+                    })
+                  ) {
+                    muda((s) => {
+                      const contas = s.contas
+                      Object.keys(s).forEach((k) => delete s[k])
+                      Object.assign(s, d, { contas })
+                    })
+                    setMsg('Cópia restaurada.')
+                  }
+                } catch {
+                  setMsg('Esse arquivo não é uma cópia do painel.')
+                }
+              }}
+            />
+            <button
+              className="pn-bt pn-bt--linha pn-bt--perigo"
+              onClick={async () =>
+                (await pergunta({
+                  titulo: 'Voltar aos dados de exemplo?',
                   texto:
-                    'Os dados atuais do painel são trocados pelos da cópia.',
-                  sim: 'Restaurar',
-                })
-              ) {
-                muda((s) => {
-                  const contas = s.contas
-                  Object.keys(s).forEach((k) => delete s[k])
-                  Object.assign(s, d, { contas })
-                })
-                setMsg('Cópia restaurada.')
+                    'Alunos, caixa, contratos e serviços voltam ao exemplo. O login continua.',
+                  sim: 'Restaurar exemplo',
+                })) && restaura()
               }
-            } catch {
-              setMsg('Esse arquivo não é uma cópia do painel.')
-            }
-          }}
-        />
-        <button
-          className="pn-bt pn-bt--linha pn-bt--perigo"
-          onClick={async () =>
-            (await pergunta({
-              titulo: 'Voltar aos dados de exemplo?',
-              texto:
-                'Alunos, caixa, contratos e serviços voltam ao exemplo. O login continua.',
-              sim: 'Restaurar exemplo',
-            })) && restaura()
-          }
-        >
-          <RotateCcw size={16} /> Dados de exemplo
-        </button>
+            >
+              <RotateCcw size={16} /> Dados de exemplo
+            </button>
+          </>
+        )}
       </div>
       {msg && <span className="pn-ok">{msg}</span>}
     </section>

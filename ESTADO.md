@@ -67,7 +67,13 @@ Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primei
   - `02-equipe.sql`: põe o login do Mathias na equipe. O Daniel não entra na lista: `mz_eh_equipe()` também libera o dono da Nukze (`nukze_eh_dono()`), pra suporte invisível.
 - **Fotos dos alunos fora do Supabase**: `mz_fotos` guarda só a `chave` do arquivo; a imagem vai pro **Cloudflare R2** (bucket privado). O worker do site sobe e entrega a imagem e pergunta `mz_foto_pode(chave, codigo)` antes de mostrar. Falta: o Daniel ativar o R2 e criar o bucket; o worker ganhar o código das rotas `/api/foto`.
 - Imagens do site (logo, exercícios, foto do Mathias) ficam no próprio repo (`public/`), servidas pela Cloudflare.
-- Falta: o Daniel rodar os SQLs, pôr `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` nas variáveis de build do worker na Cloudflare, e o app trocar o localStorage pelo Supabase.
+- **App ligado no banco** (`src/app/banco.js`): com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no build, o app sai do modo demonstração.
+  - Site (visitante): serviços ativos, configurações e `mz_resultados`; pedido "Quero ser aluno" vira insert em `mz_pedidos`. Sem serviço cadastrado, a seção Planos mostra "sob medida" + botão.
+  - Painel: login do Supabase (`signInWithPassword` + `mz_eh_equipe`). `muda()` compara antes/depois e grava só o que mudou (upsert/delete por id; medidas por aluno+data; registros novos).
+  - Aluno: entra pelo código (`mz_aluno`), código fica em `mz-codigo` no aparelho; o que ele muda vai pelas funções `mz_aluno_*`.
+  - Fotos: `worker/index.js` em `/api/foto` (R2 `mathias-fotos`, binding `FOTOS`), JPEG até 1,5 MB, sempre pergunta `mz_foto_pode`/funções do banco. Precisa das variáveis **runtime** `SUPABASE_URL` e `SUPABASE_ANON_KEY` no worker.
+  - Testes: worker com R2/Supabase falsos; app inteiro com o Supabase imitado no Playwright (site, pedido, login, aluno novo, caixa, serviço, aluno por código, peso, treino, metas, recarregar).
+- Sem as variáveis, tudo continua no modo demonstração (localStorage).
 
 ## Pendências
 
