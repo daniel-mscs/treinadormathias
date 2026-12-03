@@ -11,6 +11,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react'
+import { pergunta } from './Confirma'
 import Gif from './Gif'
 import Pulsa from './Pulsa'
 import { fonteGif } from './movimentos'
@@ -133,11 +134,15 @@ export default function Guiado({ aluno, treino, fecha }) {
     setFase('serie')
     setPausado(0)
   }
-  const sair = () => {
+  const sair = async () => {
     if (
       fase === 'fim' ||
       feitas === 0 ||
-      confirm('Sair do treino guiado? O progresso desta sessão não fica salvo.')
+      (await pergunta({
+        titulo: 'Sair do treino guiado?',
+        texto: 'O progresso desta sessão não fica salvo.',
+        sim: 'Sair',
+      }))
     )
       fecha()
   }

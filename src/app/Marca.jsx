@@ -10,7 +10,7 @@ export default function Marca() {
         width="50"
         height="40"
       />
-      <span className="pt-marca__nome">
+      <span className="pt-marca__nome mz-nome">
         MATHIAS <i>ZIEGLER</i>
       </span>
     </>

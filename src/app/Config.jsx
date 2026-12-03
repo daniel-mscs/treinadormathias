@@ -1,0 +1,296 @@
+import { useRef, useState } from 'react'
+import { Download, KeyRound, LogOut, RotateCcw, Upload } from 'lucide-react'
+import { criaConta, confere, muda, restaura, sai, useLoja, vai } from './dados'
+import { pergunta } from './Confirma'
+
+// Configurações: dados de contato (usados no site), horário de atendimento,
+// lembretes, senha do painel e cópia de segurança dos dados.
+export default function Config() {
+  const loja = useLoja()
+  const c = loja.config
+  const g = (k) => (e) => muda((s) => (s.config[k] = e.target.value))
+  const n = (k) => (e) =>
+    muda((s) => (s.config[k] = Math.max(1, +e.target.value || 1)))
+  const h = (i, k, v) => muda((s) => (s.config.horarios[i][k] = v))
+  return (
+    <>
+      <h1 className="pn-tit">Configurações</h1>
+
+      <section className="pn-caixa">
+        <h2>Seus dados</h2>
+        <p className="pn-sub">
+          O WhatsApp e o Instagram aparecem no site e no botão flutuante.
+        </p>
+        <div className="pn-form pn-form--linha">
+          <label>
+            Nome
+            <input value={c.nome} onChange={g('nome')} />
+          </label>
+          <label>
+            WhatsApp
+            <input
+              value={c.whatsapp}
+              onChange={g('whatsapp')}
+              inputMode="tel"
+              placeholder="(  ) 9 9999-9999"
+            />
+          </label>
+          <label>
+            Instagram
+            <input
+              value={c.instagram}
+              onChange={g('instagram')}
+              placeholder="@seuperfil"
+            />
+          </label>
+          <label>
+            E-mail
+            <input
+              value={c.email}
+              onChange={g('email')}
+              type="email"
+              placeholder="voce@email.com"
+            />
+          </label>
+          <label>
+            Cidade
+            <input
+              value={c.cidade}
+              onChange={g('cidade')}
+              placeholder="Cidade - UF"
+            />
+          </label>
+          <label>
+            CREF
+            <input
+              value={c.cref}
+              onChange={g('cref')}
+              placeholder="000000-G/SC"
+            />
+          </label>
+        </div>
+      </section>
+
+      <section className="pn-caixa">
+        <h2>Horário de atendimento</h2>
+        <div className="cf-horas">
+          {c.horarios.map((x, i) => (
+            <div
+              key={x.dia}
+              className={`cf-hora ${x.fechado ? 'cf-hora--off' : ''}`}
+            >
+              <b>{x.dia}</b>
+              <label className="ad-opcao">
+                <input
+                  type="checkbox"
+                  checked={!x.fechado}
+                  onChange={(e) => h(i, 'fechado', !e.target.checked)}
+                />
+                {x.fechado ? 'Fechado' : 'Aberto'}
+              </label>
+              <input
+                type="time"
+                aria-label={`${x.dia} abre`}
+                value={x.abre}
+                disabled={x.fechado}
+                onChange={(e) => h(i, 'abre', e.target.value)}
+              />
+              <span>às</span>
+              <input
+                type="time"
+                aria-label={`${x.dia} fecha`}
+                value={x.fecha}
+                disabled={x.fechado}
+                onChange={(e) => h(i, 'fecha', e.target.value)}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="pn-caixa">
+        <h2>Lembretes</h2>
+        <div className="pn-form pn-form--linha">
+          <label>
+            Lembrar o aluno de se pesar a cada (dias)
+            <input
+              inputMode="numeric"
+              value={c.lembretePesoDias}
+              onChange={n('lembretePesoDias')}
+            />
+          </label>
+          <label>
+            Avisar planos vencendo com (dias de antecedência)
+            <input
+              inputMode="numeric"
+              value={c.avisoVencimentoDias}
+              onChange={n('avisoVencimentoDias')}
+            />
+          </label>
+        </div>
+      </section>
+
+      <Senha email={loja.conta?.email} />
+      <Dados />
+    </>
+  )
+}
+
+function Senha({ email }) {
+  const [f, setF] = useState({ atual: '', nova: '', repete: '' })
+  const [msg, setMsg] = useState('')
+  const set = (k) => (e) => {
+    setMsg('')
+    setF((x) => ({ ...x, [k]: e.target.value }))
+  }
+  return (
+    <section className="pn-caixa">
+      <h2>Acesso ao painel</h2>
+      <p className="pn-sub">
+        Entrando como <b>{email}</b>. Para abrir o painel pelo site, toque 5
+        vezes no logo.
+      </p>
+      <form
+        className="pn-form pn-form--linha"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (!(await confere(email, f.atual)))
+            return setMsg('Senha atual errada.')
+          if (f.nova.length < 6)
+            return setMsg('A nova senha precisa de 6 caracteres ou mais.')
+          if (f.nova !== f.repete)
+            return setMsg('As senhas novas não são iguais.')
+          await criaConta(email, f.nova)
+          setF({ atual: '', nova: '', repete: '' })
+          setMsg('Senha trocada!')
+        }}
+      >
+        <label>
+          Senha atual
+          <input
+            type="password"
+            value={f.atual}
+            onChange={set('atual')}
+            autoComplete="current-password"
+          />
+        </label>
+        <label>
+          Nova senha
+          <input
+            type="password"
+            value={f.nova}
+            onChange={set('nova')}
+            autoComplete="new-password"
+          />
+        </label>
+        <label>
+          Repita a nova
+          <input
+            type="password"
+            value={f.repete}
+            onChange={set('repete')}
+            autoComplete="new-password"
+          />
+        </label>
+        <button className="pn-bt" type="submit">
+          <KeyRound size={16} /> Trocar senha
+        </button>
+        {msg && <span className="pn-ok">{msg}</span>}
+      </form>
+      <button
+        className="pn-bt pn-bt--linha"
+        onClick={() => {
+          sai()
+          vai('/')
+        }}
+      >
+        <LogOut size={16} /> Sair do painel
+      </button>
+    </section>
+  )
+}
+
+function Dados() {
+  const loja = useLoja()
+  const arq = useRef(null)
+  const [msg, setMsg] = useState('')
+  return (
+    <section className="pn-caixa">
+      <h2>Cópia de segurança</h2>
+      <p className="pn-sub">
+        Por enquanto os dados ficam salvos neste aparelho. Baixe uma cópia de
+        vez em quando.
+      </p>
+      <div className="pn-chips">
+        <button
+          className="pn-bt pn-bt--linha"
+          onClick={() => {
+            const b = new Blob(
+              [JSON.stringify({ ...loja, conta: null }, null, 1)],
+              { type: 'application/json' },
+            )
+            const a = document.createElement('a')
+            a.href = URL.createObjectURL(b)
+            a.download = `mathias-backup-${new Date().toISOString().slice(0, 10)}.json`
+            a.click()
+            URL.revokeObjectURL(a.href)
+          }}
+        >
+          <Download size={16} /> Baixar cópia
+        </button>
+        <button
+          className="pn-bt pn-bt--linha"
+          onClick={() => arq.current?.click()}
+        >
+          <Upload size={16} /> Restaurar cópia
+        </button>
+        <input
+          ref={arq}
+          type="file"
+          accept="application/json"
+          hidden
+          onChange={async (e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (!f) return
+            try {
+              const d = JSON.parse(await f.text())
+              if (!Array.isArray(d.alunos)) throw new Error()
+              if (
+                await pergunta({
+                  titulo: 'Restaurar esta cópia?',
+                  texto:
+                    'Os dados atuais do painel são trocados pelos da cópia.',
+                  sim: 'Restaurar',
+                })
+              ) {
+                muda((s) => {
+                  const conta = s.conta
+                  Object.keys(s).forEach((k) => delete s[k])
+                  Object.assign(s, d, { conta })
+                })
+                setMsg('Cópia restaurada.')
+              }
+            } catch {
+              setMsg('Esse arquivo não é uma cópia do painel.')
+            }
+          }}
+        />
+        <button
+          className="pn-bt pn-bt--linha pn-bt--perigo"
+          onClick={async () =>
+            (await pergunta({
+              titulo: 'Voltar aos dados de exemplo?',
+              texto:
+                'Alunos, caixa, contratos e serviços voltam ao exemplo. O login continua.',
+              sim: 'Restaurar exemplo',
+            })) && restaura()
+          }
+        >
+          <RotateCcw size={16} /> Dados de exemplo
+        </button>
+      </div>
+      {msg && <span className="pn-ok">{msg}</span>}
+    </section>
+  )
+}

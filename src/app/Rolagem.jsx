@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { SlidersHorizontal, X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -22,19 +21,9 @@ const VELOCIDADES = {
   normal: { lerp: 0.1, wheelMultiplier: 1 },
   rapida: { lerp: 0.16, wheelMultiplier: 1.35 },
 }
-const CHAVE = 'mz-rolagem' // trocou com a cor dourada da marca
 
-function lePrefs() {
-  try {
-    return {
-      cor: 'ouro',
-      vel: 'normal',
-      ...JSON.parse(localStorage.getItem(CHAVE)),
-    }
-  } catch {
-    return { cor: 'ouro', vel: 'normal' }
-  }
-}
+// cor dourada da marca e velocidade normal (o botão de personalizar saiu)
+const PREFS = { cor: 'ouro', vel: 'normal' }
 
 export let lenisAtual = null
 export const rolaPara = (alvo, opc) =>
@@ -45,8 +34,7 @@ export const rolaPara = (alvo, opc) =>
       : document.querySelector(alvo)?.scrollIntoView({ behavior: 'smooth' })
 
 export default function Rolagem() {
-  const [prefs, setPrefs] = useState(lePrefs)
-  const [aberto, setAberto] = useState(false)
+  const prefs = PREFS
   const trilho = useRef(null)
   const pegador = useRef(null)
 
@@ -66,14 +54,9 @@ export default function Rolagem() {
     }
   }, [prefs.vel])
 
-  // cor da barra (e dos destaques do site) + salvar
+  // cor da barra (e dos destaques do site)
   useEffect(() => {
     document.documentElement.style.setProperty('--rl-cor', CORES[prefs.cor])
-    try {
-      localStorage.setItem(CHAVE, JSON.stringify(prefs))
-    } catch {
-      /* sem armazenamento */
-    }
   }, [prefs])
 
   // barra: posição e tamanho do pegador acompanham a página
@@ -155,51 +138,6 @@ export default function Rolagem() {
       >
         <i ref={pegador} />
       </div>
-      <button
-        className="rl-ajuste"
-        onClick={() => setAberto((v) => !v)}
-        aria-label="Personalizar a rolagem"
-        aria-expanded={aberto}
-      >
-        {aberto ? <X size={16} /> : <SlidersHorizontal size={16} />}
-      </button>
-      {aberto && (
-        <div
-          className="rl-painel"
-          role="dialog"
-          aria-label="Personalizar a rolagem"
-        >
-          <b>Sua rolagem</b>
-          <span>Cor</span>
-          <div className="rl-cores">
-            {Object.entries(CORES).map(([k, c]) => (
-              <button
-                key={k}
-                style={{ '--c': c }}
-                className={prefs.cor === k ? 'on' : ''}
-                onClick={() => setPrefs((p) => ({ ...p, cor: k }))}
-                aria-label={'Cor ' + k}
-              />
-            ))}
-          </div>
-          <span>Velocidade</span>
-          <div className="rl-vel">
-            {[
-              ['suave', 'Suave'],
-              ['normal', 'Normal'],
-              ['rapida', 'Rápida'],
-            ].map(([k, t]) => (
-              <button
-                key={k}
-                className={prefs.vel === k ? 'on' : ''}
-                onClick={() => setPrefs((p) => ({ ...p, vel: k }))}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </>
   )
 }

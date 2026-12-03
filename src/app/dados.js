@@ -5,8 +5,9 @@ import { useSyncExternalStore } from 'react'
 // do personal e a área do aluno funcionando de ponta a ponta. Na versão de
 // um cliente, isso vira tabelas no Supabase com RLS por personal/aluno.
 // Abrindo o painel e a área do aluno em duas abas, uma vê a mudança da outra.
-// v2: treino A da Camila com terra e supino (vídeos reais) no começo
-const CHAVE = 'motriz-demo-v2'
+// mz-dados-v1: site do Mathias (serviços, caixa, contratos, configurações e
+// login do painel). Dados antigos sem esses campos ganham o padrão (completa).
+const CHAVE = 'mz-dados-v1'
 
 export const uid = () => Math.random().toString(36).slice(2, 9)
 const dia = (d) => {
@@ -27,14 +28,157 @@ const ex = (nome, series, reps, carga, descanso, obs = '') => ({
 })
 const ref = (hora, nome, itens) => ({ id: uid(), hora, nome, itens })
 
+// serviços (planos do site), caixa, contratos e configurações de exemplo
+function extras() {
+  const sv = (nome, preco, descricao, itens, destaque = false) => ({
+    id: uid(),
+    nome,
+    preco,
+    periodo: 'mês',
+    descricao,
+    itens,
+    destaque,
+    ativo: true,
+  })
+  const servicos = [
+    sv(
+      'Consultoria online',
+      189,
+      'Treino e dieta no app, de onde você estiver.',
+      [
+        'Treino e dieta no app',
+        'Ajuste a cada 15 dias',
+        'Correção de técnica por vídeo',
+        'Suporte no WhatsApp',
+      ],
+    ),
+    sv(
+      'Presencial 2x',
+      480,
+      'Dois treinos por semana comigo do lado.',
+      [
+        '2 treinos guiados por semana',
+        'Treino extra no app',
+        'Dieta e avaliação mensal',
+        'Área do aluno completa',
+      ],
+      true,
+    ),
+    sv(
+      'Presencial 3x',
+      640,
+      'Acompanhamento de perto, três vezes por semana.',
+      [
+        '3 treinos guiados por semana',
+        'Dieta e avaliação mensal',
+        'Ajuste semanal',
+        'Prioridade de horário',
+      ],
+    ),
+  ]
+  const mov = (d, tipo, valor, categoria, descricao, alunoId = '') => ({
+    id: uid(),
+    data: dia(d),
+    tipo,
+    valor,
+    categoria,
+    forma: 'Pix',
+    descricao,
+    alunoId,
+  })
+  return {
+    servicos,
+    caixa: [
+      mov(-62, 'entrada', 640, 'Mensalidade', 'Camila · Presencial 3x', 'a1'),
+      mov(-58, 'entrada', 189, 'Mensalidade', 'Lucas · Consultoria', 'a2'),
+      mov(-55, 'saida', 120, 'Academia', 'Taxa da academia (exemplo)'),
+      mov(-32, 'entrada', 640, 'Mensalidade', 'Camila · Presencial 3x', 'a1'),
+      mov(-28, 'entrada', 189, 'Mensalidade', 'Lucas · Consultoria', 'a2'),
+      mov(-26, 'saida', 120, 'Academia', 'Taxa da academia (exemplo)'),
+      mov(-15, 'entrada', 150, 'Avaliação', 'Avaliação física (exemplo)'),
+      mov(-1, 'entrada', 560, 'Mensalidade', 'Marina · Híbrido', 'a3'),
+      mov(-1, 'saida', 59.9, 'Ferramentas', 'Internet (exemplo)'),
+      mov(0, 'saida', 120, 'Academia', 'Taxa da academia (exemplo)'),
+    ],
+    contratos: [
+      {
+        id: uid(),
+        alunoId: 'a1',
+        servico: 'Presencial 3x',
+        valor: 640,
+        inicio: dia(-78),
+        fim: dia(12),
+        diaVenc: 10,
+        status: 'ativo',
+        obs: '',
+      },
+      {
+        id: uid(),
+        alunoId: 'a2',
+        servico: 'Consultoria online',
+        valor: 189,
+        inicio: dia(-57),
+        fim: dia(3),
+        diaVenc: 5,
+        status: 'ativo',
+        obs: '',
+      },
+    ],
+    config: configPadrao(),
+    conta: null,
+  }
+}
+
+export function configPadrao() {
+  const h = (dia, abre, fecha, fechado = false) => ({
+    dia,
+    abre,
+    fecha,
+    fechado,
+  })
+  return {
+    nome: 'Mathias Ziegler',
+    whatsapp: '(48) 98868-1188',
+    instagram: '',
+    email: '',
+    cidade: '',
+    cref: '',
+    lembretePesoDias: 7,
+    avisoVencimentoDias: 30,
+    horarios: [
+      h('Segunda', '06:00', '21:00'),
+      h('Terça', '06:00', '21:00'),
+      h('Quarta', '06:00', '21:00'),
+      h('Quinta', '06:00', '21:00'),
+      h('Sexta', '06:00', '20:00'),
+      h('Sábado', '08:00', '12:00'),
+      h('Domingo', '', '', true),
+    ],
+  }
+}
+
+// garante os campos novos em dados salvos antes deles existirem
+function completa(e) {
+  const x = extras()
+  for (const k of ['servicos', 'caixa', 'contratos', 'config'])
+    if (!e[k]) e[k] = x[k]
+  if (e.conta === undefined) e.conta = null
+  e.config = { ...configPadrao(), ...e.config }
+  e.alunos.forEach((a) => {
+    a.fotos = a.fotos || []
+    a.medidas = a.medidas || []
+  })
+  return e
+}
+
 function semente() {
   return {
     alunos: [
       {
         id: 'a1',
         nome: 'Camila Rocha',
-        codigo: 'CAMILA',
-        fone: '(55) 99999-0001',
+        codigo: 'K7M2QX',
+        fone: '(48) 99999-0001',
         objetivo: 'Hipertrofia',
         modalidade: 'Presencial',
         plano: 'Presencial 3x',
@@ -178,8 +322,8 @@ function semente() {
       {
         id: 'a2',
         nome: 'Lucas Ferraz',
-        codigo: 'LUCAS',
-        fone: '(55) 99999-0002',
+        codigo: 'P4D8RN',
+        fone: '(48) 99999-0002',
         objetivo: 'Emagrecimento',
         modalidade: 'Online',
         plano: 'Consultoria online',
@@ -267,8 +411,8 @@ function semente() {
       {
         id: 'a3',
         nome: 'Marina Alves',
-        codigo: 'MARINA',
-        fone: '(55) 99999-0003',
+        codigo: 'H3T9WZ',
+        fone: '(48) 99999-0003',
         objetivo: 'Condicionamento',
         modalidade: 'Híbrido',
         plano: 'Híbrido',
@@ -317,12 +461,13 @@ function semente() {
         registros: [],
       },
     ],
+    ...extras(),
     pedidos: [
       {
         id: uid(),
         data: dia(-1),
         nome: 'Pedro Henrique',
-        fone: '(55) 99999-0101',
+        fone: '(48) 99999-0101',
         objetivo: 'Hipertrofia',
         modalidade: 'Presencial',
         horario: 'Noite',
@@ -340,11 +485,11 @@ const ouvintes = new Set()
 function carrega() {
   try {
     const t = localStorage.getItem(CHAVE)
-    if (t) return JSON.parse(t)
+    if (t) return completa(JSON.parse(t))
   } catch {
     /* sem armazenamento: segue com a semente */
   }
-  return semente()
+  return completa(semente())
 }
 function salva() {
   try {
@@ -391,7 +536,9 @@ export function mudaAluno(id, fn) {
   })
 }
 export function restaura() {
-  estado = semente()
+  const conta = estado.conta // restaurar a demo não apaga o login
+  estado = completa(semente())
+  estado.conta = conta
   salva()
   avisa()
 }
@@ -402,10 +549,7 @@ export function novoAluno(dados) {
     s.alunos.unshift({
       id,
       nome: dados.nome,
-      codigo: (dados.codigo || dados.nome.split(' ')[0])
-        .toUpperCase()
-        .normalize('NFD')
-        .replace(/[^A-Z0-9]/g, ''),
+      codigo: novoCodigo(),
       fone: dados.fone || '',
       objetivo: dados.objetivo || 'Hipertrofia',
       modalidade: dados.modalidade || 'Presencial',
@@ -463,7 +607,7 @@ export const MODALIDADES = ['Presencial', 'Online', 'Híbrido']
 export const vai = (r) => (location.hash = r)
 
 // aluno que entrou por último neste aparelho (o app instalado abre nele)
-const CHAVE_ALUNO = 'motriz-aluno'
+const CHAVE_ALUNO = 'mz-aluno'
 export function lembra(id) {
   try {
     localStorage.setItem(CHAVE_ALUNO, id)
@@ -483,5 +627,71 @@ export function lembrado() {
     return localStorage.getItem(CHAVE_ALUNO)
   } catch {
     return null
+  }
+}
+
+// código de acesso do aluno: 6 letras/números sem os que confundem (0/O, 1/I)
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+export function novoCodigo() {
+  const usados = new Set((estado?.alunos || []).map((a) => a.codigo))
+  let c
+  do {
+    const r = crypto.getRandomValues(new Uint32Array(6))
+    c = Array.from(r, (n) => LETRAS[n % LETRAS.length]).join('')
+  } while (usados.has(c))
+  return c
+}
+
+export const reais = (v) =>
+  (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+export const mesAtual = () => hoje().slice(0, 7)
+// link do WhatsApp a partir do número salvo nas configurações
+export const linkZap = (fone, txt = '') =>
+  `https://wa.me/55${String(fone || '').replace(/\D/g, '')}${txt ? '?text=' + encodeURIComponent(txt) : ''}`
+
+// ---- login do painel (neste aparelho) ----
+// Senha guardada só como hash SHA-256. Na versão com servidor, isso vira o
+// login do Supabase; aqui protege o painel de quem pega o celular/PC.
+async function hash(t) {
+  const b = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode('mz:' + t),
+  )
+  return Array.from(new Uint8Array(b), (x) =>
+    x.toString(16).padStart(2, '0'),
+  ).join('')
+}
+export async function criaConta(email, senha) {
+  const h = await hash(senha)
+  muda((s) => (s.conta = { email: email.trim().toLowerCase(), hash: h }))
+  entra()
+}
+export async function confere(email, senha) {
+  const c = estado.conta
+  if (!c) return false
+  return (
+    c.email === email.trim().toLowerCase() && c.hash === (await hash(senha))
+  )
+}
+const SESSAO = 'mz-sessao'
+export function entra() {
+  try {
+    sessionStorage.setItem(SESSAO, '1')
+  } catch {
+    /* sem armazenamento */
+  }
+}
+export function sai() {
+  try {
+    sessionStorage.removeItem(SESSAO)
+  } catch {
+    /* sem armazenamento */
+  }
+}
+export function logado() {
+  try {
+    return sessionStorage.getItem(SESSAO) === '1'
+  } catch {
+    return false
   }
 }

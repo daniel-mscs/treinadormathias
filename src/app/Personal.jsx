@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Ruler,
   Salad,
+  Smartphone,
   Target,
   UserRound,
   X,
@@ -25,11 +26,17 @@ import Painel from './Painel'
 import AreaAluno from './AreaAluno'
 import { Resultados } from './AntesDepois'
 import ZapFlutuante from './ZapFlutuante'
+import Login from './Login'
+import CelularApp from './CelularApp'
+import Rodape from './Rodape'
+import { ConfirmaRaiz } from './Confirma'
 import {
   MODALIDADES,
   OBJETIVOS,
   hoje,
   lembrado,
+  linkZap,
+  logado,
   muda,
   uid,
   useLoja,
@@ -58,9 +65,17 @@ function useRota() {
 }
 
 // WhatsApp do Mathias (pedidos do "Quero ser aluno" caem direto nele)
-const ZAP_MATHIAS = '5548988681188' // mesmo número do ZapFlutuante.jsx
 let jaAbriu = false // só na abertura do app; depois o site abre normal
 export default function Personal() {
+  return (
+    <>
+      <Rotas />
+      <ConfirmaRaiz />
+    </>
+  )
+}
+
+function Rotas() {
   const rota = useRota()
   // aberto como app (tela de início): pula o site e vai pra área do aluno
   if (rota === '/' && ehApp() && !jaAbriu) {
@@ -98,43 +113,31 @@ const METODO = [
     'Você registra, eu acompanho. O plano muda quando o corpo pede.',
   ],
 ]
-const PLANOS = [
-  [
-    'Consultoria online',
-    '189',
-    [
-      'Treino e dieta no app',
-      'Ajuste a cada 15 dias',
-      'Correção de técnica por vídeo',
-      'Suporte no WhatsApp',
-    ],
-  ],
-  [
-    'Presencial 2x',
-    '480',
-    [
-      '2 treinos guiados por semana',
-      'Treino extra no app',
-      'Dieta e avaliação mensal',
-      'Área do aluno completa',
-    ],
-    true,
-  ],
-  [
-    'Presencial 3x',
-    '640',
-    [
-      '3 treinos guiados por semana',
-      'Dieta e avaliação mensal',
-      'Ajuste semanal',
-      'Prioridade de horário',
-    ],
-  ],
-]
+// 5 toques seguidos no logo abrem o login do painel
+function useToques(acao) {
+  const n = useRef(0)
+  const t = useRef(0)
+  return () => {
+    clearTimeout(t.current)
+    n.current += 1
+    if (n.current >= 5) {
+      n.current = 0
+      acao()
+      return true
+    }
+    t.current = setTimeout(() => (n.current = 0), 2500)
+    return false
+  }
+}
 
 function Site() {
   const raiz = useRef(null)
+  const loja = useLoja()
+  const cfg = loja.config
   const [quero, setQuero] = useState(false)
+  const [login, setLogin] = useState(false)
+  const toque = useToques(() => (logado() ? vai('/painel') : setLogin(true)))
+  const planos = loja.servicos.filter((x) => x.ativo)
   const [solido, setSolido] = useState(false)
 
   useEffect(() => {
@@ -180,7 +183,11 @@ function Site() {
     <div className="pt" ref={raiz}>
       <Rolagem />
       <header className={`pt-topo ${solido ? 'pt-topo--solido' : ''}`}>
-        <button className="pt-marca" onClick={() => rolaPara(0)}>
+        <button
+          className="pt-marca"
+          onClick={() => !toque() && rolaPara(0)}
+          aria-label="Mathias Ziegler, voltar ao topo"
+        >
           <Marca />
         </button>
         <nav className="pt-menu">
@@ -190,8 +197,12 @@ function Site() {
           <button onClick={() => rolaPara('#planos')}>Planos</button>
         </nav>
         <div className="pt-topo__bts">
-          <button className="pt-aba" onClick={() => vai('/alunos')}>
-            <UserRound size={16} /> Alunos
+          <button
+            className="pt-aba"
+            onClick={() => vai('/alunos')}
+            aria-label="Área do aluno"
+          >
+            <UserRound size={16} /> <span>Alunos</span>
           </button>
           <button
             className="pt-aba pt-aba--cheia"
@@ -241,19 +252,18 @@ function Site() {
       <Resultados onQuero={() => setQuero(true)} />
 
       <section className="pt-bloco pt-sobrepersonal">
-        <div className="pt-sobrepersonal__img" data-sobe>
-          <img
-            src="/capa.webp"
-            alt="Levantamento terra na academia"
-            loading="lazy"
-          />
+        <div className="pt-foto" data-sobe>
+          <div className="pt-foto__anel">
+            <img src="/capa.webp" alt="Mathias Ziegler" loading="lazy" />
+          </div>
         </div>
         <div>
           <small className="pt-sobre" data-sobe>
             QUEM TREINA VOCÊ
           </small>
-          <h2 className="pt-tit" data-sobe>
-            <Pulsa texto="MATHIAS ZIEGLER" />
+          <h2 className="pt-tit pt-tit--nome" data-sobe>
+            <Pulsa texto="MATHIAS" />
+            <Pulsa texto="ZIEGLER" className="pt-cor" />
           </h2>
           <p className="pt-txt" data-sobe>
             Personal trainer focado em força e composição corporal. Treino
@@ -262,18 +272,17 @@ function Site() {
           </p>
           <ul className="pt-lista" data-sobe>
             <li>
-              <Check size={16} /> Bacharel em Educação Física · CREF (exemplo)
+              <Check size={16} /> Bacharel em Educação Física
+              {cfg.cref ? ` · CREF ${cfg.cref}` : ''}
             </li>
             <li>
-              <Check size={16} /> Presencial em Santa Maria e consultoria online
+              <Check size={16} /> Presencial
+              {cfg.cidade ? ` em ${cfg.cidade}` : ''} e consultoria online
             </li>
             <li>
               <Check size={16} /> Treino e dieta no mesmo plano
             </li>
           </ul>
-          <p className="pt-nota" data-sobe>
-            Prévia do site: valores e alunos de exemplo.
-          </p>
         </div>
       </section>
 
@@ -301,12 +310,17 @@ function Site() {
               [
                 Ruler,
                 'Peso e medidas',
-                'Você registra peso, altura, cintura e gordura. O gráfico mostra a evolução.',
+                'Peso com lembrete de pesagem e medidas completas, com gráfico de quanto subiu ou desceu.',
               ],
               [
                 Target,
                 'Estratégias',
                 'As metas que o personal define e as suas, num lugar só.',
+              ],
+              [
+                Smartphone,
+                'App no seu celular',
+                'Instale na tela de início e abra direto no treino, como um app.',
               ],
             ].map(([I, t, d], i) => (
               <li key={t} data-sobe={i}>
@@ -322,29 +336,7 @@ function Site() {
             Ver a área do aluno <ArrowRight size={18} />
           </button>
         </div>
-        <div className="pt-cel" data-sobe>
-          <div className="pt-cel__tela">
-            <small>Hoje · Treino A</small>
-            <b>Posterior e glúteos</b>
-            {[
-              'Levantamento terra · 4x6-8',
-              'Elevação pélvica · 4x10',
-              'Stiff com halteres · 3x10-12',
-              'Cadeira flexora · 3x12-15',
-            ].map((x, i) => (
-              <span key={x} className={i < 2 ? 'ok' : ''}>
-                <i>{i < 2 && <Check size={12} />}</i>
-                {x}
-              </span>
-            ))}
-            <div className="pt-cel__grafico">
-              <svg viewBox="0 0 120 40" aria-hidden="true">
-                <polyline points="0,32 30,26 60,20 90,16 120,8" />
-              </svg>
-              <small>Peso · últimos 3 meses</small>
-            </div>
-          </div>
-        </div>
+        <CelularApp />
       </section>
 
       <section className="pt-bloco" id="planos">
@@ -356,30 +348,41 @@ function Site() {
           <Pulsa texto="TREINAR" className="pt-cor" />
         </h2>
         <div className="pt-planos">
-          {PLANOS.map(([nome, preco, itens, destaque], i) => (
+          {planos.map((x, i) => (
             <article
-              key={nome}
-              className={`pt-plano ${destaque ? 'pt-plano--dest' : ''}`}
+              key={x.id}
+              className={`pt-plano ${x.destaque ? 'pt-plano--dest' : ''}`}
               data-sobe={i}
             >
-              {destaque && (
+              {x.destaque && (
                 <span className="pt-plano__selo">Mais escolhido</span>
               )}
-              <h3>{nome}</h3>
+              <h3>{x.nome}</h3>
+              {x.descricao && <p className="pt-plano__desc">{x.descricao}</p>}
               <p className="pt-plano__preco">
-                <small>R$</small>
-                {preco}
-                <small>/mês</small>
+                {x.preco !== '' ? (
+                  <>
+                    <small>R$</small>
+                    {Number(x.preco).toLocaleString('pt-BR', {
+                      maximumFractionDigits: 2,
+                    })}
+                    <small>/{x.periodo}</small>
+                  </>
+                ) : (
+                  <span className="pt-plano__consulta">Sob consulta</span>
+                )}
               </p>
               <ul>
-                {itens.map((x) => (
-                  <li key={x}>
-                    <Check size={15} /> {x}
-                  </li>
-                ))}
+                {x.itens
+                  .filter((t) => t.trim())
+                  .map((t) => (
+                    <li key={t}>
+                      <Check size={15} /> {t}
+                    </li>
+                  ))}
               </ul>
               <button
-                className={`pt-bt ${destaque ? '' : 'pt-bt--linha'}`}
+                className={`pt-bt ${x.destaque ? '' : 'pt-bt--linha'}`}
                 onClick={() => setQuero(true)}
               >
                 Quero esse
@@ -387,7 +390,6 @@ function Site() {
             </article>
           ))}
         </div>
-        <p className="pt-nota">Valores de exemplo.</p>
       </section>
 
       <section className="pt-chamada">
@@ -406,42 +408,19 @@ function Site() {
         </button>
       </section>
 
-      <footer className="pt-rodape">
-        <div className="pt-rodape__linha">
-          <div className="pt-rodape__marca">
-            <img
-              className="pt-rodape__logo"
-              src="/logo.webp"
-              alt=""
-              width="160"
-              height="129"
-              loading="lazy"
-            />
-            <b>
-              MATHIAS <i>ZIEGLER</i>
-            </b>
-            <small>CONSULTORIA · PERSONAL</small>
-          </div>
-          <nav>
-            <button onClick={() => rolaPara('#metodo')}>Método</button>
-            <button onClick={() => rolaPara('#planos')}>Planos</button>
-            <button onClick={() => vai('/alunos')}>Área do aluno</button>
-            <button onClick={() => setQuero(true)}>Quero ser aluno</button>
-            <a
-              href={`https://wa.me/${ZAP_MATHIAS}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              WhatsApp (48) 98868-1188
-            </a>
-          </nav>
-        </div>
-        <small>Prévia do site · valores e alunos de exemplo.</small>
-        <PoweredNukze className="pt-pnk" />
-      </footer>
+      <Rodape cfg={cfg} onQuero={() => setQuero(true)} toque={toque} />
 
-      <ZapFlutuante />
+      <ZapFlutuante fone={cfg.whatsapp} />
       {quero && <QueroSer onFecha={() => setQuero(false)} />}
+      {login && (
+        <Login
+          pronto={() => {
+            setLogin(false)
+            vai('/painel')
+          }}
+          fecha={() => setLogin(false)}
+        />
+      )}
     </div>
   )
 }
@@ -449,6 +428,7 @@ function Site() {
 // Aba "Quero ser aluno": abre por cima do site. O pedido cai no painel do
 // personal (aba Pedidos) e abre o WhatsApp com a mensagem pronta.
 function QueroSer({ onFecha }) {
+  const loja = useLoja()
   const [f, setF] = useState({
     nome: '',
     fone: '',
@@ -512,7 +492,7 @@ function QueroSer({ onFecha }) {
             </p>
             <a
               className="pt-bt"
-              href={`https://wa.me/${ZAP_MATHIAS}?text=${msg}`}
+              href={`${linkZap(loja.config.whatsapp)}?text=${msg}`}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -655,7 +635,7 @@ function Entrar() {
                   setCod(e.target.value)
                   setErro('')
                 }}
-                placeholder="Ex.: CAMILA"
+                placeholder="Ex.: K7M2QX"
                 autoCapitalize="characters"
               />
             </label>
@@ -676,18 +656,6 @@ function Entrar() {
               ))}
             </div>
           </form>
-          <div className="pt-entrar__cartao pt-entrar__cartao--personal">
-            <Lock size={28} />
-            <h2>Sou o personal</h2>
-            <p>
-              Painel completo: alunos, treinos, dietas, medidas, estratégias e
-              pedidos de novos alunos.
-            </p>
-            <button className="pt-bt" onClick={() => vai('/painel')}>
-              Entrar no painel (demo) <ArrowRight size={18} />
-            </button>
-            <p className="pt-nota">Na versão de verdade, com login e senha.</p>
-          </div>
         </div>
       </main>
       <PoweredNukze className="pt-pnk" />
