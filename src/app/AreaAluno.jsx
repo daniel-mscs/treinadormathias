@@ -1,0 +1,401 @@
+import { useEffect, useState } from 'react'
+import {
+  Check,
+  Dumbbell,
+  Droplets,
+  LineChart,
+  LogOut,
+  Play,
+  Plus,
+  Salad,
+  Target,
+  Trash2,
+} from 'lucide-react'
+import PoweredNukze from '../components/PoweredNukze'
+import Marca from './Marca'
+import {
+  dataBR,
+  diasDesde,
+  esquece,
+  hoje,
+  lembra,
+  mudaAluno,
+  uid,
+  useLoja,
+  vai,
+} from './dados'
+import { GraficoPeso, HistoricoMedidas, NovaMedida, ResumoCorpo } from './Comum'
+import Pulsa from './Pulsa'
+import Rolagem from './Rolagem'
+import Gif from './Gif'
+import Guiado from './Guiado'
+import { fonteGif } from './movimentos'
+import { FotosAluno } from './AntesDepois'
+import InstalaApp from './InstalaApp'
+
+// Área do aluno: treino do dia (marca cada exercício e conclui), dieta,
+// evolução (registra peso, altura e medidas, vê IMC e gráfico) e estratégias.
+const ABAS = [
+  ['treino', Dumbbell, 'Treino'],
+  ['dieta', Salad, 'Dieta'],
+  ['evolucao', LineChart, 'Evolução'],
+  ['estrategias', Target, 'Metas'],
+]
+
+export default function AreaAluno({ id }) {
+  const loja = useLoja()
+  const aluno = loja.alunos.find((a) => a.id === id)
+  const [aba, setAba] = useState('treino')
+  // o app instalado abre direto na área do último aluno que entrou
+  useEffect(() => {
+    if (aluno) lembra(aluno.id)
+  }, [aluno])
+
+  if (!aluno)
+    return (
+      <div className="pn pn--aluno pn-vazio-tela">
+        <p>Aluno não encontrado.</p>
+        <button className="pn-bt" onClick={() => vai('/alunos')}>
+          Voltar
+        </button>
+      </div>
+    )
+
+  const primeiro = aluno.nome.split(' ')[0]
+  return (
+    <div className="pn pn--aluno">
+      <Rolagem />
+      <header className="pa-topo">
+        <button className="pt-marca" onClick={() => vai('/')}>
+          <Marca />
+        </button>
+        <div className="pa-topo__bts">
+          <InstalaApp />
+          <button
+            className="pa-sair"
+            onClick={() => {
+              esquece()
+              vai('/alunos')
+            }}
+          >
+            <LogOut size={16} /> Sair
+          </button>
+        </div>
+      </header>
+      <main className="pa-meio">
+        <h1 className="pa-ola">
+          <Pulsa texto={`OLÁ, ${primeiro.toUpperCase()}`} />
+        </h1>
+        <p className="pn-sub">
+          {aluno.objetivo} · {aluno.plano || aluno.modalidade}
+        </p>
+        <ResumoCorpo aluno={aluno} />
+        <div className="pn-abas pa-abas" role="tablist">
+          {ABAS.map(([k, I, t]) => (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={aba === k}
+              className={aba === k ? 'on' : ''}
+              onClick={() => setAba(k)}
+            >
+              <I size={16} /> {t}
+            </button>
+          ))}
+        </div>
+        {aba === 'treino' && <Treino aluno={aluno} />}
+        {aba === 'dieta' && <Dieta aluno={aluno} />}
+        {aba === 'evolucao' && (
+          <>
+            <section className="pn-caixa">
+              <h2>Registrar peso e medidas</h2>
+              <NovaMedida aluno={aluno} />
+            </section>
+            <section className="pn-caixa">
+              <GraficoPeso medidas={aluno.medidas} />
+              <HistoricoMedidas aluno={aluno} />
+            </section>
+            <FotosAluno aluno={aluno} />
+          </>
+        )}
+        {aba === 'estrategias' && <Metas aluno={aluno} />}
+      </main>
+      <PoweredNukze className="pt-pnk" />
+    </div>
+  )
+}
+
+function Treino({ aluno }) {
+  // sugere a próxima divisão depois da última concluída
+  const ult = aluno.registros[aluno.registros.length - 1]
+  const iUlt = aluno.treinos.findIndex((t) => t.nome === ult?.treino)
+  const [sel, setSel] = useState(
+    iUlt >= 0 ? (iUlt + 1) % aluno.treinos.length : 0,
+  )
+  const [feitos, setFeitos] = useState({})
+  const [guiado, setGuiado] = useState(false)
+  const t = aluno.treinos[Math.min(sel, aluno.treinos.length - 1)]
+  if (!t)
+    return (
+      <p className="pn-vazio">Seu personal ainda está montando o treino.</p>
+    )
+  const n = t.exercicios.filter((e) => feitos[e.id]).length
+  const jaHoje = aluno.registros.some(
+    (r) => r.data === hoje() && r.treino === t.nome,
+  )
+  const semana = aluno.registros.filter((r) => diasDesde(r.data) < 7).length
+
+  return (
+    <>
+      <div className="pn-divisoes">
+        {aluno.treinos.map((x, i) => (
+          <button
+            key={x.id}
+            className={x === t ? 'on' : ''}
+            onClick={() => {
+              setSel(i)
+              setFeitos({})
+            }}
+          >
+            Treino {x.nome}
+            <small>{x.foco}</small>
+          </button>
+        ))}
+      </div>
+      {t.exercicios.length > 0 && (
+        <button className="pa-guiado" onClick={() => setGuiado(true)}>
+          <span className="pa-guiado__play">
+            <Play size={22} />
+          </span>
+          <span>
+            <b>Começar treino guiado</b>
+            <small>
+              {t.exercicios.length} exercícios · série por série, com GIF e
+              descanso cronometrado
+            </small>
+          </span>
+        </button>
+      )}
+      {guiado && (
+        <Guiado aluno={aluno} treino={t} fecha={() => setGuiado(false)} />
+      )}
+      <section className="pn-caixa">
+        <div className="pa-progresso">
+          <span>
+            {n} de {t.exercicios.length} feitos
+          </span>
+          <i
+            style={{ '--p': t.exercicios.length ? n / t.exercicios.length : 0 }}
+          />
+        </div>
+        <ul className="pa-exs">
+          {t.exercicios.map((e) => (
+            <li key={e.id} className={feitos[e.id] ? 'feito' : ''}>
+              <button
+                className="pn-check"
+                aria-label={`Marcar ${e.nome}`}
+                onClick={() => setFeitos((f) => ({ ...f, [e.id]: !f[e.id] }))}
+              >
+                {feitos[e.id] && <Check size={14} />}
+              </button>
+              <Gif fonte={fonteGif(e)} rotulo={e.nome} className="pa-ex__gif" />
+              <div>
+                <b>{e.nome}</b>
+                <span>
+                  {e.series} x {e.reps}
+                  {e.carga && ` · ${e.carga}`}
+                  {e.descanso && ` · descanso ${e.descanso}`}
+                </span>
+                {e.obs && <small>{e.obs}</small>}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <button
+          className="pn-bt pn-bt--grande"
+          disabled={jaHoje}
+          onClick={() =>
+            mudaAluno(aluno.id, (a) =>
+              a.registros.push({ data: hoje(), treino: t.nome }),
+            )
+          }
+        >
+          {jaHoje ? (
+            <>
+              <Check size={18} /> Treino {t.nome} concluído hoje
+            </>
+          ) : (
+            `Concluir treino ${t.nome}`
+          )}
+        </button>
+      </section>
+      <section className="pn-caixa">
+        <h2>Seus treinos</h2>
+        <p className="pn-sub">{semana} nos últimos 7 dias</p>
+        <div className="pa-registros">
+          {[...aluno.registros]
+            .reverse()
+            .slice(0, 8)
+            .map((r, i) => (
+              <span
+                key={i}
+                title={
+                  r.duracao ? `Guiado: ${Math.round(r.duracao / 60)} min` : ''
+                }
+              >
+                <b>{r.treino}</b>
+                {dataBR(r.data).slice(0, 5)}
+                {r.guiado && (
+                  <em>{Math.max(1, Math.round(r.duracao / 60))} min</em>
+                )}
+              </span>
+            ))}
+          {!aluno.registros.length && (
+            <p className="pn-vazio">Conclua o primeiro treino!</p>
+          )}
+        </div>
+      </section>
+    </>
+  )
+}
+
+function Dieta({ aluno }) {
+  const d = aluno.dieta
+  if (!d.refeicoes.length)
+    return <p className="pn-vazio">Seu personal ainda está montando a dieta.</p>
+  return (
+    <>
+      <div className="pn-numeros pa-macros">
+        <div>
+          <small>Calorias</small>
+          <b>{d.kcal || '-'}</b>
+          <em>kcal</em>
+        </div>
+        <div>
+          <small>Proteína</small>
+          <b>{d.prot || '-'}g</b>
+        </div>
+        <div>
+          <small>Carboidrato</small>
+          <b>{d.carb || '-'}g</b>
+        </div>
+        <div>
+          <small>Gordura</small>
+          <b>{d.gord || '-'}g</b>
+        </div>
+        <div>
+          <small>
+            <Droplets size={12} /> Água
+          </small>
+          <b>{d.agua || '-'} L</b>
+        </div>
+      </div>
+      <section className="pn-caixa">
+        <ol className="pa-refs">
+          {[...d.refeicoes]
+            .sort((a, b) => a.hora.localeCompare(b.hora))
+            .map((r) => (
+              <li key={r.id}>
+                <time>{r.hora}</time>
+                <div>
+                  <b>{r.nome}</b>
+                  <span>{r.itens}</span>
+                </div>
+              </li>
+            ))}
+        </ol>
+        {d.obs && <p className="pa-obs">{d.obs}</p>}
+      </section>
+    </>
+  )
+}
+
+function Metas({ aluno }) {
+  const [txt, setTxt] = useState('')
+  const doPersonal = aluno.estrategias.filter((e) => e.de !== 'aluno')
+  const minhas = aluno.estrategias.filter((e) => e.de === 'aluno')
+  const marca = (eid) =>
+    mudaAluno(aluno.id, (a) => {
+      const x = a.estrategias.find((y) => y.id === eid)
+      x.feito = !x.feito
+    })
+  const Item = ({ e, apaga }) => (
+    <li className={e.feito ? 'feito' : ''}>
+      <button
+        className="pn-check"
+        aria-label={e.feito ? 'Marcar como pendente' : 'Marcar como cumprida'}
+        onClick={() => marca(e.id)}
+      >
+        {e.feito && <Check size={14} />}
+      </button>
+      <span>{e.texto}</span>
+      {apaga && (
+        <button
+          className="pn-icone"
+          aria-label="Apagar"
+          onClick={() =>
+            mudaAluno(
+              aluno.id,
+              (a) =>
+                (a.estrategias = a.estrategias.filter((x) => x.id !== e.id)),
+            )
+          }
+        >
+          <Trash2 size={15} />
+        </button>
+      )}
+    </li>
+  )
+  return (
+    <>
+      <section className="pn-caixa">
+        <h2>Estratégias do seu personal</h2>
+        <ul className="pn-estr">
+          {doPersonal.map((e) => (
+            <Item key={e.id} e={e} />
+          ))}
+          {!doPersonal.length && <p className="pn-vazio">Nenhuma ainda.</p>}
+        </ul>
+      </section>
+      <section className="pn-caixa">
+        <h2>Suas estratégias</h2>
+        <p className="pn-sub">
+          O que você vai fazer pra chegar lá. Seu personal vê também.
+        </p>
+        <ul className="pn-estr">
+          {minhas.map((e) => (
+            <Item key={e.id} e={e} apaga />
+          ))}
+        </ul>
+        <form
+          className="pn-form pn-form--linha"
+          onSubmit={(ev) => {
+            ev.preventDefault()
+            if (!txt.trim()) return
+            mudaAluno(aluno.id, (a) =>
+              a.estrategias.push({
+                id: uid(),
+                de: 'aluno',
+                feito: false,
+                texto: txt.trim(),
+              }),
+            )
+            setTxt('')
+          }}
+        >
+          <label className="pn-cresce">
+            Nova estratégia
+            <input
+              value={txt}
+              onChange={(e) => setTxt(e.target.value)}
+              placeholder="Ex.: deixar a roupa de treino separada na noite anterior"
+            />
+          </label>
+          <button className="pn-bt" type="submit">
+            <Plus size={16} /> Adicionar
+          </button>
+        </form>
+      </section>
+    </>
+  )
+}

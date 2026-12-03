@@ -1,0 +1,12 @@
+// Deploy na Cloudflare Workers (site estático do Vite), igual ao da Nukze.
+{
+  "name": "treinadormathias",
+  "compatibility_date": "2026-11-19",
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -1,0 +1,437 @@
+import { useRef, useState } from 'react'
+import {
+  ArrowRight,
+  Camera,
+  Check,
+  EyeOff,
+  Globe,
+  ShieldCheck,
+  Trash2,
+} from 'lucide-react'
+import { dataBR, hoje, mudaAluno, uid, useLoja } from './dados'
+import Pulsa from './Pulsa'
+
+// Antes e depois "estratégico":
+// - o aluno (ou o personal) registra fotos sempre no mesmo padrão (guia abaixo);
+// - o aluno decide se autoriza o uso no site (sem nome);
+// - o personal escolhe o par que melhor mostra o resultado, pode esconder o
+//   rosto e ganha uma legenda com números reais das medidas do próprio aluno;
+// - só vai pro site o que estiver autorizado E marcado pra publicar.
+// Dados no aluno: fotos [{id, data, img, de}], ad {antes, depois, legenda,
+// semRosto, publicar}, autorizaFotos (bool).
+
+export const GUIA_FOTO = [
+  'Mesmo lugar, mesma luz e mesma hora do dia',
+  'Celular na altura do peito, a 2 metros',
+  'De frente, braços soltos, postura natural',
+  'Roupa parecida em todas as fotos',
+  'Uma foto a cada 4 semanas, de preferência em jejum',
+]
+
+// reduz a foto pra caber no navegador (máx. 900 px, jpeg 80%)
+export function reduzFoto(arquivo) {
+  return new Promise((ok, erro) => {
+    const url = URL.createObjectURL(arquivo)
+    const img = new Image()
+    img.onload = () => {
+      const k = Math.min(1, 900 / Math.max(img.width, img.height))
+      const c = document.createElement('canvas')
+      c.width = Math.round(img.width * k)
+      c.height = Math.round(img.height * k)
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+      URL.revokeObjectURL(url)
+      ok(c.toDataURL('image/jpeg', 0.8))
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      erro(new Error('Não deu pra abrir essa imagem.'))
+    }
+    img.src = url
+  })
+}
+
+const semanas = (a, b) =>
+  Math.max(
+    1,
+    Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / (7 * 864e5)),
+  )
+const perto = (medidas, iso) =>
+  medidas.reduce(
+    (m, x) =>
+      !m ||
+      Math.abs(new Date(x.data) - new Date(iso)) <
+        Math.abs(new Date(m.data) - new Date(iso))
+        ? x
+        : m,
+    null,
+  )
+const num = (v) =>
+  (v > 0 ? '+' : '−') +
+  Math.abs(v).toFixed(1).replace('.0', '').replace('.', ',')
+
+// legenda com os números reais do aluno entre as duas datas
+export function sugereLegenda(aluno, dataA, dataB) {
+  const ms = aluno.medidas || []
+  if (!dataA || !dataB) return ''
+  const partes = []
+  const a = perto(ms, dataA)
+  const b = perto(ms, dataB)
+  if (a && b && a !== b) {
+    if (a.peso && b.peso && Math.abs(b.peso - a.peso) >= 0.5)
+      partes.push(`${num(b.peso - a.peso)} kg`)
+    if (a.cintura && b.cintura && Math.abs(b.cintura - a.cintura) >= 0.5)
+      partes.push(`${num(b.cintura - a.cintura)} cm de cintura`)
+    if (a.gordura && b.gordura && Math.abs(b.gordura - a.gordura) >= 0.5)
+      partes.push(`${num(b.gordura - a.gordura)}% de gordura`)
+  }
+  partes.push(`${semanas(dataA, dataB)} semanas`)
+  return partes.join(' · ')
+}
+
+// par escolhido (ou primeira e última foto)
+export function parDoAluno(aluno) {
+  const fs = aluno.fotos || []
+  if (fs.length < 2) return null
+  const ad = aluno.ad || {}
+  const antes = fs.find((f) => f.id === ad.antes) || fs[0]
+  const depois = fs.find((f) => f.id === ad.depois) || fs[fs.length - 1]
+  if (antes.id === depois.id) return null
+  return { antes, depois }
+}
+
+// ---------- comparador com a barrinha de arrastar ----------
+export function Comparador({ antes, depois, semRosto, rotulos = true }) {
+  const [x, setX] = useState(50)
+  return (
+    <div
+      className={`ad-comp ${semRosto ? 'ad-comp--semrosto' : ''}`}
+      style={{ '--x': x + '%' }}
+    >
+      <div className="ad-comp__img">{antes}</div>
+      <div className="ad-comp__img ad-comp__depois">{depois}</div>
+      <span className="ad-comp__linha" aria-hidden="true">
+        <i />
+      </span>
+      {rotulos && (
+        <>
+          <b className="ad-comp__rot">ANTES</b>
+          <b className="ad-comp__rot ad-comp__rot--d">DEPOIS</b>
+        </>
+      )}
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value={x}
+        onChange={(e) => setX(+e.target.value)}
+        aria-label="Arraste pra comparar antes e depois"
+      />
+    </div>
+  )
+}
+
+const Foto = ({ f }) => <img src={f.img} alt="" draggable="false" />
+
+// espaço da foto enquanto nenhum aluno publicou (sem ilustração: antes e
+// depois aqui é só foto real, com autorização)
+const Vaga = ({ t }) => (
+  <div className="ad-vaga">
+    <Camera size={28} strokeWidth={1.5} />
+    <span>{t}</span>
+  </div>
+)
+
+// ---------- seção do site ----------
+export function Resultados({ onQuero }) {
+  const loja = useLoja()
+  const publicados = loja.alunos
+    .filter((a) => a.autorizaFotos && a.ad?.publicar)
+    .map((a) => ({ a, par: parDoAluno(a) }))
+    .filter((x) => x.par)
+
+  return (
+    <section className="pt-bloco ad-site" id="resultados">
+      <small className="pt-sobre" data-sobe>
+        RESULTADOS
+      </small>
+      <h2 className="pt-tit" data-sobe>
+        <Pulsa texto="ANTES E" /> <Pulsa texto="DEPOIS" className="pt-cor" />
+      </h2>
+      <p className="pt-txt" data-sobe>
+        Fotos no mesmo padrão, números das medidas de verdade e tempo real de
+        treino. Arraste a barra pra comparar.
+      </p>
+      <div className="ad-site__grade">
+        {publicados.map(({ a, par }, i) => (
+          <article key={a.id} className="ad-cartao" data-sobe={i}>
+            <Comparador
+              antes={<Foto f={par.antes} />}
+              depois={<Foto f={par.depois} />}
+              semRosto={a.ad.semRosto}
+            />
+            <div className="ad-cartao__txt">
+              <b>
+                {a.ad.legenda ||
+                  sugereLegenda(a, par.antes.data, par.depois.data)}
+              </b>
+              <span>{a.objetivo}</span>
+            </div>
+          </article>
+        ))}
+        {publicados.length === 0 && (
+          <article className="ad-cartao" data-sobe>
+            <Comparador
+              antes={<Vaga t="Foto real do aluno: antes" />}
+              depois={<Vaga t="Foto real do aluno: depois" />}
+            />
+            <div className="ad-cartao__txt">
+              <b>Os primeiros resultados entram aqui</b>
+              <span>
+                Só fotos reais, com autorização do aluno e sem o nome dele.
+              </span>
+            </div>
+          </article>
+        )}
+      </div>
+      <button className="pt-bt" data-sobe onClick={onQuero}>
+        Quero o meu antes e depois <ArrowRight size={18} />
+      </button>
+    </section>
+  )
+}
+
+// ---------- envio de foto (aluno e personal) ----------
+function EnviaFoto({ aluno, de }) {
+  const entrada = useRef(null)
+  const [data, setData] = useState(hoje())
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  async function escolhe(e) {
+    const arq = e.target.files?.[0]
+    e.target.value = ''
+    if (!arq) return
+    setErro('')
+    setEnviando(true)
+    try {
+      const img = await reduzFoto(arq)
+      mudaAluno(aluno.id, (a) => {
+        a.fotos = a.fotos || []
+        a.fotos.push({ id: uid(), data, img, de })
+        a.fotos.sort((x, y) => x.data.localeCompare(y.data))
+      })
+    } catch (er) {
+      setErro(
+        er?.name === 'QuotaExceededError'
+          ? 'Sem espaço no navegador. Apague uma foto antiga.'
+          : er.message || 'Não deu pra salvar a foto.',
+      )
+    }
+    setEnviando(false)
+  }
+  return (
+    <div className="pn-form pn-form--linha ad-envia">
+      <label>
+        Data da foto
+        <input
+          type="date"
+          value={data}
+          max={hoje()}
+          onChange={(e) => setData(e.target.value)}
+        />
+      </label>
+      <button
+        className="pn-bt"
+        type="button"
+        disabled={enviando}
+        onClick={() => entrada.current?.click()}
+      >
+        <Camera size={16} /> {enviando ? 'Salvando...' : 'Adicionar foto'}
+      </button>
+      <input
+        ref={entrada}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={escolhe}
+      />
+      {erro && <span className="pt-erro">{erro}</span>}
+    </div>
+  )
+}
+
+function Galeria({ aluno, marca }) {
+  const fs = aluno.fotos || []
+  const par = parDoAluno(aluno)
+  if (!fs.length) return <p className="pn-vazio">Nenhuma foto ainda.</p>
+  return (
+    <ul className="ad-galeria">
+      {fs.map((f) => {
+        const ehA = par?.antes.id === f.id
+        const ehD = par?.depois.id === f.id
+        return (
+          <li key={f.id} className={ehA || ehD ? 'on' : ''}>
+            <img src={f.img} alt={`Foto de ${dataBR(f.data)}`} />
+            <small>{dataBR(f.data)}</small>
+            {(ehA || ehD) && <em>{ehA ? 'ANTES' : 'DEPOIS'}</em>}
+            <div className="ad-galeria__bts">
+              {marca && (
+                <>
+                  <button
+                    onClick={() =>
+                      mudaAluno(aluno.id, (a) => {
+                        a.ad = { ...(a.ad || {}), antes: f.id, legenda: '' }
+                      })
+                    }
+                  >
+                    Antes
+                  </button>
+                  <button
+                    onClick={() =>
+                      mudaAluno(aluno.id, (a) => {
+                        a.ad = { ...(a.ad || {}), depois: f.id, legenda: '' }
+                      })
+                    }
+                  >
+                    Depois
+                  </button>
+                </>
+              )}
+              <button
+                aria-label="Apagar foto"
+                onClick={() =>
+                  confirm('Apagar essa foto?') &&
+                  mudaAluno(aluno.id, (a) => {
+                    a.fotos = a.fotos.filter((x) => x.id !== f.id)
+                  })
+                }
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+// ---------- área do aluno (aba Evolução) ----------
+export function FotosAluno({ aluno }) {
+  const par = parDoAluno(aluno)
+  return (
+    <section className="pn-caixa">
+      <h2>Fotos de evolução</h2>
+      <p className="pn-sub">
+        Só você e seu personal veem. Pra comparar de verdade, tire sempre igual:
+      </p>
+      <ul className="ad-guia">
+        {GUIA_FOTO.map((t) => (
+          <li key={t}>
+            <Check size={14} /> {t}
+          </li>
+        ))}
+      </ul>
+      <EnviaFoto aluno={aluno} de="aluno" />
+      {par && (
+        <Comparador
+          antes={<Foto f={par.antes} />}
+          depois={<Foto f={par.depois} />}
+        />
+      )}
+      <Galeria aluno={aluno} />
+      <label className="ad-autoriza">
+        <input
+          type="checkbox"
+          checked={!!aluno.autorizaFotos}
+          onChange={(e) =>
+            mudaAluno(aluno.id, (a) => {
+              a.autorizaFotos = e.target.checked
+              if (!e.target.checked && a.ad) a.ad.publicar = false
+            })
+          }
+        />
+        <span>
+          Autorizo o personal a mostrar meu antes e depois no site,{' '}
+          <b>sem meu nome</b>. Posso desmarcar quando quiser e a foto sai do
+          site.
+        </span>
+      </label>
+    </section>
+  )
+}
+
+// ---------- painel do personal (aba Antes e depois) ----------
+export function EditaAntesDepois({ aluno }) {
+  const par = parDoAluno(aluno)
+  const ad = aluno.ad || {}
+  const sugestao = par
+    ? sugereLegenda(aluno, par.antes.data, par.depois.data)
+    : ''
+  const grava = (k, v) =>
+    mudaAluno(aluno.id, (a) => {
+      a.ad = { ...(a.ad || {}), [k]: v }
+    })
+  return (
+    <>
+      <section className="pn-caixa">
+        <h2>Fotos do aluno</h2>
+        <p className="pn-sub">
+          O aluno também envia pela área dele. Marque qual foto é o antes e qual
+          é o depois: escolha o par que mostra melhor a mudança, com a mesma
+          pose e luz.
+        </p>
+        <EnviaFoto aluno={aluno} de="personal" />
+        <Galeria aluno={aluno} marca />
+      </section>
+      <section className="pn-caixa">
+        <h2>Mostrar no site</h2>
+        {!par ? (
+          <p className="pn-vazio">
+            Precisa de pelo menos duas fotos pra montar o antes e depois.
+          </p>
+        ) : (
+          <div className="ad-publica">
+            <Comparador
+              antes={<Foto f={par.antes} />}
+              depois={<Foto f={par.depois} />}
+              semRosto={ad.semRosto}
+            />
+            <div className="pn-form">
+              <label>
+                Legenda (números das medidas do aluno)
+                <input
+                  value={ad.legenda ?? ''}
+                  placeholder={sugestao}
+                  onChange={(e) => grava('legenda', e.target.value)}
+                />
+              </label>
+              <label className="ad-opcao">
+                <input
+                  type="checkbox"
+                  checked={!!ad.semRosto}
+                  onChange={(e) => grava('semRosto', e.target.checked)}
+                />
+                <EyeOff size={16} /> Esconder o rosto (corta a parte de cima)
+              </label>
+              <p className={`ad-status ${aluno.autorizaFotos ? 'ok' : ''}`}>
+                <ShieldCheck size={16} />
+                {aluno.autorizaFotos
+                  ? 'O aluno autorizou o uso no site, sem nome.'
+                  : 'O aluno ainda não autorizou. Ele marca isso na área dele.'}
+              </p>
+              <label className="ad-opcao">
+                <input
+                  type="checkbox"
+                  disabled={!aluno.autorizaFotos}
+                  checked={!!(aluno.autorizaFotos && ad.publicar)}
+                  onChange={(e) => grava('publicar', e.target.checked)}
+                />
+                <Globe size={16} /> Publicar na seção Resultados do site
+              </label>
+            </div>
+          </div>
+        )}
+      </section>
+    </>
+  )
+}

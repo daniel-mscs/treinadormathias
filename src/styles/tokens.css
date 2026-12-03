@@ -1,0 +1,30 @@
+/* Tokens de design: mudou aqui, muda no site todo. */
+:root {
+  --bg: #07070c;
+  --sup: #0f0f18;
+  --sup2: #141420;
+  --borda: #1d1d2c;
+  --txt: #f2f2f8;
+  --suave: #9898ae;
+
+  --a1: #8b5cf6; /* violeta */
+  --a2: #2dd4bf; /* verde-água */
+  --ok: #4ade80;
+  --grad: linear-gradient(90deg, var(--a2), var(--a1));
+
+  --fonte-titulo: 'Unbounded', system-ui, sans-serif;
+  --fonte-texto: 'Manrope', system-ui, sans-serif;
+
+  --largura-max: 1160px;
+  --gutter: 16px;
+
+  /* Inclinação 3D controlada pelo mouse/scroll (de -1 a 1), ver useTiltGlobal */
+  --px: 0;
+  --py: 0;
+}
+
+/* Em todas as páginas (site, demos, painel, suporte): toque duplo não dá zoom.
+   No celular parecia bug ao tocar rápido nos botões. A pinça continua funcionando. */
+html {
+  touch-action: manipulation;
+}
