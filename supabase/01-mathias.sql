@@ -122,6 +122,22 @@ create table if not exists public.mz_caixa (
   aluno_id  uuid references public.mz_alunos (id) on delete set null
 );
 
+-- se a primeira versão deste SQL já foi rodada (fotos guardadas no banco),
+-- ajusta pra versão com o R2 (só se ainda não houver foto nenhuma)
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'mz_fotos' and column_name = 'img') then
+    if exists (select 1 from public.mz_fotos) then
+      raise exception 'mz_fotos já tem fotos guardadas no banco: fale com o Claude antes';
+    end if;
+    alter table public.mz_fotos drop column img;
+    alter table public.mz_fotos add column chave text not null unique check (chave ~ '^[a-z0-9-]{36}\.jpg$');
+  end if;
+end $$;
+drop function if exists public.mz_aluno_apaga_foto(text, uuid);
+drop function if exists public.mz_aluno_foto(text, date, text);
+
 create index if not exists mz_medidas_aluno on public.mz_medidas (aluno_id, data);
 create index if not exists mz_registros_aluno on public.mz_registros (aluno_id, data);
 create index if not exists mz_fotos_aluno on public.mz_fotos (aluno_id, data);
