@@ -1,4 +1,13 @@
 import { useSyncExternalStore } from 'react'
+import {
+  carregaAluno,
+  carregaEquipe,
+  carregaSite,
+  mandaPedido,
+  online,
+  salvaAluno,
+  salvaEquipe,
+} from './banco'
 
 // Dados da demonstração do site do personal (/).
 // Tudo fica no navegador (localStorage): é um conceito pra mostrar o painel
@@ -9,7 +18,14 @@ import { useSyncExternalStore } from 'react'
 // login do painel). Dados antigos sem esses campos ganham o padrão (completa).
 const CHAVE = 'mz-dados-v1'
 
-export const uid = () => Math.random().toString(36).slice(2, 9)
+// ids no formato do banco (uuid)
+export const uid = () =>
+  crypto.randomUUID
+    ? crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0
+        return (c === 'x' ? r : (r & 3) | 8).toString(16)
+      })
 const dia = (d) => {
   const x = new Date()
   x.setDate(x.getDate() + d)
@@ -481,7 +497,25 @@ function semente() {
 }
 
 // --- loja simples com assinatura (useSyncExternalStore) ---
-let estado = carrega()
+// Online (Supabase configurado): começa vazio e carrega do banco conforme quem
+// usa: 'site' (visitante), 'equipe' (painel) ou 'aluno' (pelo código).
+// Offline: dados de demonstração no navegador (localStorage).
+const vazioOnline = () => ({
+  alunos: [],
+  pedidos: [],
+  servicos: [],
+  caixa: [],
+  contratos: [],
+  config: configPadrao(),
+  contas: [],
+  equipe: [],
+  resultados: [],
+  pronto: { site: false, equipe: false, aluno: false },
+})
+let estado = online ? vazioOnline() : carrega()
+export const modoOnline = online
+let modo = 'site'
+let codigoAluno = ''
 const ouvintes = new Set()
 
 function carrega() {
@@ -494,6 +528,7 @@ function carrega() {
   return completa(semente())
 }
 function salva() {
+  if (online) return
   try {
     localStorage.setItem(CHAVE, JSON.stringify(estado))
   } catch {
@@ -505,7 +540,7 @@ function avisa() {
 }
 try {
   addEventListener('storage', (e) => {
-    if (e.key !== CHAVE) return
+    if (online || e.key !== CHAVE) return
     estado = carrega()
     avisa()
   })
@@ -523,13 +558,103 @@ export function useLoja() {
   )
 }
 
-// muda o estado com uma função que recebe uma cópia (pode mutar a cópia)
+// muda o estado com uma função que recebe uma cópia (pode mutar a cópia).
+// Online: a tela muda na hora e as diferenças vão pro banco em fila.
+let fila = Promise.resolve()
 export function muda(fn) {
+  const antes = estado
   const copia = structuredClone(estado)
   fn(copia)
   estado = copia
   salva()
   avisa()
+  if (online) fila = fila.then(() => manda(antes, copia))
+}
+
+async function manda(antes, depois) {
+  try {
+    if (modo === 'equipe') await salvaEquipe(antes, depois)
+    else if (modo === 'aluno') {
+      const a = antes.alunos[0]
+      const d = depois.alunos[0]
+      if (a && d && a.id === d.id) await salvaAluno(codigoAluno, a, d)
+    } else {
+      const ids = new Set(antes.pedidos.map((p) => p.id))
+      for (const p of depois.pedidos.filter((x) => !ids.has(x.id)))
+        await mandaPedido(p)
+    }
+  } catch (e) {
+    console.error(e)
+    erro('Não deu pra salvar agora. Confira a internet e tente de novo.')
+    // volta pro que está no banco
+    if (modo === 'equipe') iniciaEquipe().catch(() => {})
+    else if (modo === 'aluno') iniciaAluno(codigoAluno).catch(() => {})
+  }
+}
+
+// aviso de erro na tela (Personal.jsx mostra)
+export function erro(msg) {
+  dispatchEvent(new CustomEvent('mz-erro', { detail: msg }))
+}
+
+function coloca(parcial, chavePronto) {
+  estado = {
+    ...estado,
+    ...parcial,
+    config: { ...configPadrao(), ...(parcial.config || estado.config) },
+    pronto: { ...estado.pronto, [chavePronto]: true },
+  }
+  avisa()
+}
+
+// visitante do site: serviços, configurações e antes e depois publicados
+export async function iniciaSite() {
+  if (!online || estado.pronto.site) return
+  try {
+    coloca(await carregaSite(), 'site')
+  } catch (e) {
+    console.error(e)
+    coloca({}, 'site')
+  }
+}
+// painel (depois do login)
+export async function iniciaEquipe() {
+  modo = 'equipe'
+  coloca(await carregaEquipe(), 'equipe')
+}
+// área do aluno pelo código; devolve o id do aluno ou '' se não achou
+export async function iniciaAluno(codigo) {
+  const c = String(codigo || '')
+    .trim()
+    .toUpperCase()
+  if (!c) return ''
+  const r = await carregaAluno(c)
+  if (!r) return ''
+  modo = 'aluno'
+  codigoAluno = c
+  try {
+    localStorage.setItem('mz-codigo', c)
+  } catch {
+    /* sem armazenamento */
+  }
+  coloca({ alunos: [r.aluno], config: r.config }, 'aluno')
+  return r.aluno.id
+}
+export const codigoSalvo = () => {
+  try {
+    return localStorage.getItem('mz-codigo') || ''
+  } catch {
+    return ''
+  }
+}
+export const codigoAtual = () => (modo === 'aluno' ? codigoAluno : null)
+export const esqueceCodigo = () => {
+  codigoAluno = ''
+  try {
+    localStorage.removeItem('mz-codigo')
+  } catch {
+    /* sem armazenamento */
+  }
 }
 export function mudaAluno(id, fn) {
   muda((s) => {

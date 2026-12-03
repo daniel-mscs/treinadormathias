@@ -2365,3 +2365,17 @@ html.pt-trava .pt-zap {
   filter: drop-shadow(0 0 24px #d8b65e40);
   animation: mz-respira 4s ease-in-out infinite;
 }
+
+/* sem serviços cadastrados ainda */
+.pt-planos-vazio {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  max-width: 560px;
+}
+.pt-planos-vazio p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #d4d4cc;
+}

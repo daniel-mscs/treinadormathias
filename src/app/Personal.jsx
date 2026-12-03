@@ -34,9 +34,12 @@ import {
   MODALIDADES,
   OBJETIVOS,
   hoje,
+  iniciaAluno,
+  iniciaSite,
   lembrado,
   linkZap,
   logado,
+  modoOnline,
   muda,
   uid,
   useLoja,
@@ -67,12 +70,37 @@ function useRota() {
 // WhatsApp do Mathias (pedidos do "Quero ser aluno" caem direto nele)
 let jaAbriu = false // só na abertura do app; depois o site abre normal
 export default function Personal() {
+  // online: serviços, configurações e resultados do site vêm do banco
+  useEffect(() => {
+    iniciaSite()
+  }, [])
   return (
     <>
       <Rotas />
       <ConfirmaRaiz />
+      <AvisoErro />
     </>
   )
+}
+
+// aviso rápido quando algo não salvou no banco
+function AvisoErro() {
+  const [msg, setMsg] = useState('')
+  useEffect(() => {
+    let t
+    const f = (e) => {
+      setMsg(e.detail)
+      clearTimeout(t)
+      t = setTimeout(() => setMsg(''), 6000)
+    }
+    addEventListener('mz-erro', f)
+    return () => removeEventListener('mz-erro', f)
+  }, [])
+  return msg ? (
+    <div className="mz-aviso" role="alert">
+      {msg}
+    </div>
+  ) : null
 }
 
 function Rotas() {
@@ -136,7 +164,10 @@ function Site() {
   const cfg = loja.config
   const [quero, setQuero] = useState(false)
   const [login, setLogin] = useState(false)
-  const toque = useToques(() => (logado() ? vai('/painel') : setLogin(true)))
+  // online o próprio painel pede o login (Supabase)
+  const toque = useToques(() =>
+    modoOnline || logado() ? vai('/painel') : setLogin(true),
+  )
   const planos = loja.servicos.filter((x) => x.ativo)
   const [solido, setSolido] = useState(false)
 
@@ -353,6 +384,17 @@ function Site() {
           <Pulsa texto="ESCOLHA COMO" />{' '}
           <Pulsa texto="TREINAR" className="pt-cor" />
         </h2>
+        {planos.length === 0 && (
+          <div className="pt-planos-vazio" data-sobe>
+            <p>
+              Planos sob medida pro seu objetivo: presencial, online ou os dois.
+              Me conta o que você procura que eu te passo os valores.
+            </p>
+            <button className="pt-bt" onClick={() => setQuero(true)}>
+              Quero saber os valores <ArrowRight size={18} />
+            </button>
+          </div>
+        )}
         <div className="pt-planos">
           {planos.map((x, i) => (
             <article
@@ -602,8 +644,16 @@ function Entrar() {
   const loja = useLoja()
   const [cod, setCod] = useState('')
   const [erro, setErro] = useState('')
-  function entraAluno(e) {
+  const [indo, setIndo] = useState(false)
+  async function entraAluno(e) {
     e?.preventDefault()
+    if (modoOnline) {
+      setIndo(true)
+      const id = await iniciaAluno(cod).catch(() => '')
+      setIndo(false)
+      if (!id) return setErro('Código não encontrado. Peça o seu pro personal.')
+      return vai('/aluno/' + id)
+    }
     const a = loja.alunos.find((x) => x.codigo === cod.trim().toUpperCase())
     if (!a) return setErro('Código não encontrado. Peça o seu pro personal.')
     vai('/aluno/' + a.id)
@@ -646,21 +696,23 @@ function Entrar() {
               />
             </label>
             {erro && <span className="pt-erro">{erro}</span>}
-            <button className="pt-bt" type="submit">
-              Entrar <ArrowRight size={18} />
+            <button className="pt-bt" type="submit" disabled={indo}>
+              {indo ? 'Entrando...' : 'Entrar'} <ArrowRight size={18} />
             </button>
-            <div className="pt-entrar__demo">
-              <span>Demonstração, entre como:</span>
-              {loja.alunos.slice(0, 3).map((a) => (
-                <button
-                  type="button"
-                  key={a.id}
-                  onClick={() => vai('/aluno/' + a.id)}
-                >
-                  {a.nome.split(' ')[0]}
-                </button>
-              ))}
-            </div>
+            {!modoOnline && (
+              <div className="pt-entrar__demo">
+                <span>Demonstração, entre como:</span>
+                {loja.alunos.slice(0, 3).map((a) => (
+                  <button
+                    type="button"
+                    key={a.id}
+                    onClick={() => vai('/aluno/' + a.id)}
+                  >
+                    {a.nome.split(' ')[0]}
+                  </button>
+                ))}
+              </div>
+            )}
           </form>
         </div>
       </main>

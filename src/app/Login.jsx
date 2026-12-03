@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Lock, X } from 'lucide-react'
-import { confere, criaConta, entra, useLoja } from './dados'
+import { confere, criaConta, entra, modoOnline, useLoja } from './dados'
+import { entraEquipe } from './banco'
 
 // Login do painel do personal. Abre tocando 5 vezes no logo do site ou
 // indo direto em #/painel. No primeiro acesso, ele cria o e-mail e a senha.
 export default function Login({ pronto, fecha }) {
   const loja = useLoja()
-  const primeira = !loja.contas.length
+  const primeira = !modoOnline && !loja.contas.length
   const [f, setF] = useState({ email: '', senha: '', repete: '' })
   const [erro, setErro] = useState('')
   const [indo, setIndo] = useState(false)
@@ -24,6 +25,12 @@ export default function Login({ pronto, fecha }) {
   async function envia(e) {
     e.preventDefault()
     setIndo(true)
+    if (modoOnline) {
+      const msg = await entraEquipe(f.email, f.senha)
+      setIndo(false)
+      if (msg) return setErro(msg)
+      return pronto()
+    }
     if (primeira) {
       if (f.senha.length < 6) {
         setIndo(false)

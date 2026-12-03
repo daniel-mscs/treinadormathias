@@ -20,7 +20,11 @@ import Marca from './Marca'
 import {
   dataBR,
   diasDesde,
+  codigoSalvo,
   esquece,
+  esqueceCodigo,
+  iniciaAluno,
+  modoOnline,
   hoje,
   lembra,
   mudaAluno,
@@ -55,11 +59,25 @@ export default function AreaAluno({ id }) {
   const loja = useLoja()
   const aluno = loja.alunos.find((a) => a.id === id)
   const [aba, setAba] = useState('treino')
+  const [buscando, setBuscando] = useState(modoOnline && !aluno)
   // o app instalado abre direto na área do último aluno que entrou
   useEffect(() => {
     if (aluno) lembra(aluno.id)
   }, [aluno])
+  // online: ao abrir de novo (ou pelo app), busca pelo código salvo
+  useEffect(() => {
+    if (!modoOnline || aluno) return setBuscando(false)
+    iniciaAluno(codigoSalvo())
+      .catch(() => '')
+      .finally(() => setBuscando(false))
+  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (buscando)
+    return (
+      <div className="pn pn--aluno pn-vazio-tela">
+        <span className="pn-gira" aria-label="Carregando" />
+      </div>
+    )
   if (!aluno)
     return (
       <div className="pn pn--aluno pn-vazio-tela">
@@ -84,6 +102,7 @@ export default function AreaAluno({ id }) {
             className="pa-sair"
             onClick={() => {
               esquece()
+              esqueceCodigo()
               vai('/alunos')
             }}
           >
@@ -405,7 +424,7 @@ function Treino({ aluno }) {
           disabled={jaHoje}
           onClick={() =>
             mudaAluno(aluno.id, (a) =>
-              a.registros.push({ data: hoje(), treino: t.nome }),
+              a.registros.push({ id: uid(), data: hoje(), treino: t.nome }),
             )
           }
         >

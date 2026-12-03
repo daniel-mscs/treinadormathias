@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   Camera,
@@ -9,7 +9,17 @@ import {
   Trash2,
 } from 'lucide-react'
 import { pergunta } from './Confirma'
-import { dataBR, hoje, mudaAluno, uid, useLoja } from './dados'
+import {
+  codigoAtual,
+  dataBR,
+  erro as erroGeral,
+  hoje,
+  modoOnline,
+  mudaAluno,
+  uid,
+  useLoja,
+} from './dados'
+import { apagaFoto, enviaFoto, srcFoto } from './banco'
 import Pulsa from './Pulsa'
 
 // Antes e depois "estratégico":
@@ -131,7 +141,25 @@ export function Comparador({ antes, depois, semRosto, rotulos = true }) {
   )
 }
 
-const Foto = ({ f }) => <img src={f.img} alt="" draggable="false" />
+// imagem de uma foto: no modo demonstração vem pronta (f.img); online vem do
+// R2 pelo site (aluno pelo código, visitante só as publicadas, equipe logada)
+export function Foto({ f, publico = false, alt = '' }) {
+  const [src, setSrc] = useState(f.img || '')
+  useEffect(() => {
+    if (f.img) return setSrc(f.img)
+    let vivo = true
+    const codigo = publico ? '' : codigoAtual()
+    srcFoto(f, codigo).then((u) => vivo && setSrc(u))
+    return () => {
+      vivo = false
+    }
+  }, [f, publico])
+  return src ? (
+    <img src={src} alt={alt} draggable="false" />
+  ) : (
+    <span className="ad-carrega" aria-hidden="true" />
+  )
+}
 
 // espaço da foto enquanto nenhum aluno publicou (sem ilustração: antes e
 // depois aqui é só foto real, com autorização)
@@ -145,10 +173,21 @@ const Vaga = ({ t }) => (
 // ---------- seção do site ----------
 export function Resultados({ onQuero }) {
   const loja = useLoja()
-  const publicados = loja.alunos
-    .filter((a) => a.autorizaFotos && a.ad?.publicar)
-    .map((a) => ({ a, par: parDoAluno(a) }))
-    .filter((x) => x.par)
+  // online: os publicados vêm prontos do banco (mz_resultados, sem nome)
+  const publicados = modoOnline
+    ? loja.resultados.map((r, i) => ({
+        a: {
+          id: 'r' + i,
+          objetivo: r.objetivo,
+          ad: { semRosto: r.semRosto, legenda: r.legenda },
+          medidas: [],
+        },
+        par: { antes: r.antes, depois: r.depois },
+      }))
+    : loja.alunos
+        .filter((a) => a.autorizaFotos && a.ad?.publicar)
+        .map((a) => ({ a, par: parDoAluno(a) }))
+        .filter((x) => x.par)
 
   return (
     <section className="pt-bloco ad-site" id="resultados">
@@ -166,8 +205,8 @@ export function Resultados({ onQuero }) {
         {publicados.map(({ a, par }, i) => (
           <article key={a.id} className="ad-cartao" data-sobe={i}>
             <Comparador
-              antes={<Foto f={par.antes} />}
-              depois={<Foto f={par.depois} />}
+              antes={<Foto f={par.antes} publico />}
+              depois={<Foto f={par.depois} publico />}
               semRosto={a.ad.semRosto}
             />
             <div className="ad-cartao__txt">
@@ -215,9 +254,18 @@ function EnviaFoto({ aluno, de }) {
     setEnviando(true)
     try {
       const img = await reduzFoto(arq)
+      // online: a imagem vai pro R2 e o banco guarda só a chave
+      const foto = modoOnline
+        ? await enviaFoto({
+            codigo: codigoAtual(),
+            alunoId: aluno.id,
+            data,
+            blob: await (await fetch(img)).blob(),
+          })
+        : { id: uid(), data, img, de }
       mudaAluno(aluno.id, (a) => {
         a.fotos = a.fotos || []
-        a.fotos.push({ id: uid(), data, img, de })
+        a.fotos.push(foto)
         a.fotos.sort((x, y) => x.data.localeCompare(y.data))
       })
     } catch (er) {
@@ -271,7 +319,7 @@ function Galeria({ aluno, marca }) {
         const ehD = par?.depois.id === f.id
         return (
           <li key={f.id} className={ehA || ehD ? 'on' : ''}>
-            <img src={f.img} alt={`Foto de ${dataBR(f.data)}`} />
+            <Foto f={f} alt={`Foto de ${dataBR(f.data)}`} />
             <small>{dataBR(f.data)}</small>
             {(ehA || ehD) && <em>{ehA ? 'ANTES' : 'DEPOIS'}</em>}
             <div className="ad-galeria__bts">
@@ -300,16 +348,24 @@ function Galeria({ aluno, marca }) {
               <button
                 className="ad-apaga"
                 aria-label="Apagar foto"
-                onClick={async () =>
-                  (await pergunta({
+                onClick={async () => {
+                  const sim = await pergunta({
                     titulo: 'Apagar essa foto?',
                     texto: `Foto de ${dataBR(f.data)}. Se ela estiver no antes e depois do site, sai de lá também.`,
                     sim: 'Apagar foto',
-                  })) &&
+                  })
+                  if (!sim) return
+                  if (modoOnline) {
+                    try {
+                      await apagaFoto({ codigo: codigoAtual(), foto: f })
+                    } catch {
+                      return erroGeral('Não deu pra apagar a foto agora.')
+                    }
+                  }
                   mudaAluno(aluno.id, (a) => {
                     a.fotos = a.fotos.filter((x) => x.id !== f.id)
                   })
-                }
+                }}
               >
                 <Trash2 size={14} /> Apagar
               </button>
