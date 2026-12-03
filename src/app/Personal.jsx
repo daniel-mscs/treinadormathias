@@ -254,7 +254,13 @@ function Site() {
       <section className="pt-bloco pt-sobrepersonal">
         <div className="pt-foto" data-sobe>
           <div className="pt-foto__anel">
-            <img src="/capa.webp" alt="Mathias Ziegler" loading="lazy" />
+            {/* logo no lugar da foto até o Mathias mandar a dele */}
+            <img
+              className="pt-foto__logo"
+              src="/logo.webp"
+              alt="Mathias Ziegler · Consultoria e Personal"
+              loading="lazy"
+            />
           </div>
         </div>
         <div>
