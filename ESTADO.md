@@ -58,9 +58,18 @@ Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primei
 
 - `wrangler.jsonc` pronto pra Cloudflare Workers (igual ao da Nukze), `public/_headers` com cache. Falta o Daniel ligar o repo na Cloudflare e o domínio.
 
+## Banco (Supabase)
+
+- Mesmo projeto Supabase "nukze", que é o banco de todas as empresas clientes (Nukze, Rezenha, Mathias). Tabelas do Mathias com prefixo `mz_`.
+- SQL em `supabase/` (testado num Postgres local com o esquema do Supabase simulado):
+  - `00-confere-antes.sql`: só leitura; lista as regras (RLS) de todas as tabelas. Como o login (auth.users) é o mesmo pra todas as empresas, nenhuma regra da Nukze/Rezenha pode liberar dados só por "estar logado".
+  - `01-mathias.sql`: tabelas `mz_*`, RLS (equipe do Mathias = quem está em `mz_equipe`), funções do aluno pelo código (`mz_aluno`, `mz_aluno_medida`, `mz_aluno_treino`, `mz_aluno_metas`, `mz_aluno_foto`, `mz_aluno_apaga_foto`, `mz_aluno_autoriza`) e `mz_resultados` (antes e depois publicados). Fotos guardadas reduzidas na tabela (só saem pelas funções e pelo painel). Pode rodar de novo sem erro.
+  - `02-equipe.sql`: põe os logins (Authentication > Users) na equipe.
+- Falta: o Daniel rodar os SQLs, pôr `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` nas variáveis de build do worker na Cloudflare, e o app trocar o localStorage pelo Supabase.
+
 ## Pendências
 
-- Supabase: tabelas (alunos, treinos, dietas, medidas, fotos, pedidos, contratos, caixa, serviços, config) com RLS e login real; fotos no Storage. SQL pronto pro Daniel rodar, com lembrete de backup.
+- Ligar o app no Supabase (ver "Banco").
 - Foto real do Mathias no Sobre (hoje é a capa do terra) e vídeo do app (`public/app-video.mp4`).
 - Dados reais: CREF, cidade, Instagram, preços. Tirar os botões de demonstração da entrada do aluno quando for pro ar.
 - Vídeos dos exercícios com o ator novo (Guilherme gerando pelo Flow).
