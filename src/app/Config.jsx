@@ -1,6 +1,24 @@
 import { useRef, useState } from 'react'
-import { Download, KeyRound, LogOut, RotateCcw, Upload } from 'lucide-react'
-import { criaConta, confere, muda, restaura, sai, useLoja, vai } from './dados'
+import {
+  Download,
+  KeyRound,
+  LogOut,
+  RotateCcw,
+  Trash2,
+  Upload,
+  UserPlus,
+} from 'lucide-react'
+import {
+  apagaConta,
+  confere,
+  criaConta,
+  muda,
+  quemEntrou,
+  restaura,
+  sai,
+  useLoja,
+  vai,
+} from './dados'
 import { pergunta } from './Confirma'
 
 // Configurações: dados de contato (usados no site), horário de atendimento,
@@ -130,7 +148,8 @@ export default function Config() {
         </div>
       </section>
 
-      <Senha email={loja.conta?.email} />
+      <Senha email={quemEntrou()} />
+      <Acessos contas={loja.contas} />
       <Dados />
     </>
   )
@@ -210,6 +229,93 @@ function Senha({ email }) {
   )
 }
 
+// quem pode entrar no painel (ex.: o Mathias e o Daniel, cada um com a sua senha)
+function Acessos({ contas }) {
+  const eu = quemEntrou()
+  const [f, setF] = useState({ nome: '', email: '', senha: '' })
+  const [msg, setMsg] = useState('')
+  const set = (k) => (e) => {
+    setMsg('')
+    setF((x) => ({ ...x, [k]: e.target.value }))
+  }
+  return (
+    <section className="pn-caixa">
+      <h2>Quem acessa o painel</h2>
+      <div className="cf-contas">
+        {contas.map((c) => (
+          <div key={c.email} className="pn-linha">
+            <span className="pn-avatar">
+              {(c.nome || c.email)[0].toUpperCase()}
+            </span>
+            <span className="cf-contas__quem">
+              <b>{c.nome || c.email.split('@')[0]}</b>
+              <small>{c.email}</small>
+            </span>
+            {c.email === eu ? (
+              <em className="bom">você</em>
+            ) : (
+              <button
+                className="pn-icone"
+                aria-label={`Remover acesso de ${c.email}`}
+                onClick={async () =>
+                  (await pergunta({
+                    titulo: 'Remover este acesso?',
+                    texto: `${c.email} não vai mais conseguir entrar no painel.`,
+                    sim: 'Remover',
+                  })) && apagaConta(c.email)
+                }
+              >
+                <Trash2 size={15} />
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      <form
+        className="pn-form pn-form--linha"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (contas.some((c) => c.email === f.email.trim().toLowerCase()))
+            return setMsg('Esse e-mail já tem acesso.')
+          if (f.senha.length < 6)
+            return setMsg('A senha precisa de 6 caracteres ou mais.')
+          await criaConta(f.email, f.senha, f.nome)
+          setF({ nome: '', email: '', senha: '' })
+          setMsg('Acesso criado! Passe o e-mail e a senha pra pessoa.')
+        }}
+      >
+        <label>
+          Nome
+          <input value={f.nome} onChange={set('nome')} placeholder="Mathias" />
+        </label>
+        <label>
+          E-mail
+          <input
+            type="email"
+            required
+            value={f.email}
+            onChange={set('email')}
+          />
+        </label>
+        <label>
+          Senha inicial
+          <input
+            type="password"
+            required
+            value={f.senha}
+            onChange={set('senha')}
+            autoComplete="new-password"
+          />
+        </label>
+        <button className="pn-bt" type="submit">
+          <UserPlus size={16} /> Dar acesso
+        </button>
+        {msg && <span className="pn-ok">{msg}</span>}
+      </form>
+    </section>
+  )
+}
+
 function Dados() {
   const loja = useLoja()
   const arq = useRef(null)
@@ -226,7 +332,7 @@ function Dados() {
           className="pn-bt pn-bt--linha"
           onClick={() => {
             const b = new Blob(
-              [JSON.stringify({ ...loja, conta: null }, null, 1)],
+              [JSON.stringify({ ...loja, contas: [] }, null, 1)],
               { type: 'application/json' },
             )
             const a = document.createElement('a')
@@ -265,9 +371,9 @@ function Dados() {
                 })
               ) {
                 muda((s) => {
-                  const conta = s.conta
+                  const contas = s.contas
                   Object.keys(s).forEach((k) => delete s[k])
-                  Object.assign(s, d, { conta })
+                  Object.assign(s, d, { contas })
                 })
                 setMsg('Cópia restaurada.')
               }

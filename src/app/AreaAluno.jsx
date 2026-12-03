@@ -32,7 +32,7 @@ import { Evolucao, Grafico, MEDIDAS, NovaMedida, ResumoCorpo } from './Comum'
 import Pulsa from './Pulsa'
 import Rolagem from './Rolagem'
 import Gif from './Gif'
-import Guiado from './Guiado'
+import Guiado, { TECNICAS, grupos, nomeGrupo } from './Guiado'
 import { fonteGif } from './movimentos'
 import { FotosAluno } from './AntesDepois'
 import InstalaApp from './InstalaApp'
@@ -351,27 +351,54 @@ function Treino({ aluno }) {
           />
         </div>
         <ul className="pa-exs">
-          {t.exercicios.map((e) => (
-            <li key={e.id} className={feitos[e.id] ? 'feito' : ''}>
-              <button
-                className="pn-check"
-                aria-label={`Marcar ${e.nome}`}
-                onClick={() => setFeitos((f) => ({ ...f, [e.id]: !f[e.id] }))}
+          {t.exercicios.map((e, i) => {
+            const gr = grupos(t.exercicios).find((g) => g.includes(i))
+            const noGrupo = gr.length > 1
+            return (
+              <li
+                key={e.id}
+                className={`${feitos[e.id] ? 'feito' : ''} ${noGrupo ? 'pa-ex--grupo' : ''}`}
               >
-                {feitos[e.id] && <Check size={14} />}
-              </button>
-              <Gif fonte={fonteGif(e)} rotulo={e.nome} className="pa-ex__gif" />
-              <div>
-                <b>{e.nome}</b>
-                <span>
-                  {e.series} x {e.reps}
-                  {e.carga && ` · ${e.carga}`}
-                  {e.descanso && ` · descanso ${e.descanso}`}
-                </span>
-                {e.obs && <small>{e.obs}</small>}
-              </div>
-            </li>
-          ))}
+                <button
+                  className="pn-check"
+                  aria-label={`Marcar ${e.nome}`}
+                  onClick={() => setFeitos((f) => ({ ...f, [e.id]: !f[e.id] }))}
+                >
+                  {feitos[e.id] && <Check size={14} />}
+                </button>
+                <Gif
+                  fonte={fonteGif(e)}
+                  rotulo={e.nome}
+                  className="pa-ex__gif"
+                />
+                <div>
+                  {(noGrupo && gr[0] === i) ||
+                  e.tecnica ||
+                  +e.aquec?.series > 0 ? (
+                    <span className="pa-tags">
+                      {noGrupo && gr[0] === i && (
+                        <em>{nomeGrupo(gr.length)}</em>
+                      )}
+                      {e.tecnica && <em>{TECNICAS[e.tecnica]?.[0]}</em>}
+                      {+e.aquec?.series > 0 && (
+                        <em className="aq">+{e.aquec.series} aquecimento</em>
+                      )}
+                    </span>
+                  ) : null}
+                  <b>{e.nome}</b>
+                  <span>
+                    {e.series} x {e.reps}
+                    {e.carga && ` · ${e.carga}`}
+                    {noGrupo && gr[gr.length - 1] !== i
+                      ? ' · sem descanso, já o próximo'
+                      : e.descanso && ` · descanso ${e.descanso}`}
+                  </span>
+                  {e.tecnica && <small>{TECNICAS[e.tecnica]?.[1]}</small>}
+                  {e.obs && <small>{e.obs}</small>}
+                </div>
+              </li>
+            )
+          })}
         </ul>
         <button
           className="pn-bt pn-bt--grande"

@@ -18,7 +18,7 @@ Atualizado em 03/12/2026. Cliente real da Nukze (Daniel). Veio do conceito `nukz
 | `#/painel`     | Painel do personal (pede login)                                                      |
 | `#/aluno/<id>` | Área do aluno                                                                        |
 
-Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primeiro acesso ele cria e-mail e senha (hash SHA-256 no aparelho, sessão em `sessionStorage`). Proteção só local até ter o Supabase.
+Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primeiro acesso cria e-mail e senha. **Vários acessos** (`contas`: nome, e-mail, hash SHA-256): em Configurações > Quem acessa o painel dá pra adicionar o Mathias e remover acessos. A sessão guarda o e-mail em `sessionStorage`. Proteção só local até ter o Supabase.
 
 ## Site (`src/app/Personal.jsx`)
 
@@ -30,7 +30,7 @@ Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primei
 ## Painel (`src/app/Painel.jsx` + um arquivo por aba)
 
 - **Visão geral**: alunos ativos, treinos, pedidos, planos vencendo (dias da config, padrão 30), quem não se pesa há X dias.
-- **Alunos**: treino, dieta (**modelos de turnos**: 3, 4, 5, 6 refeições ou com pré e pós; renomear, horário, ordem), medidas (`Comum.jsx`: 12 medidas, cartões com variação, gráfico de cada uma, tabela com setas verde/vermelha conforme o objetivo), estratégias, antes e depois, dados. **Código de acesso aleatório** (6 caracteres sem 0/O/1/I) com copiar, gerar outro e mandar no WhatsApp.
+- **Alunos**: treino (cada exercício tem **opções avançadas**: técnica — drop-set, rest-pause, pirâmide, cluster, FST-7, isometria, negativa, parciais —, **junto com o próximo** = bi-set/tri-set/circuito e **séries de aquecimento** com reps, carga e descanso), dieta (**modelos de turnos**: 3, 4, 5, 6 refeições ou com pré e pós; renomear, horário, ordem), medidas (`Comum.jsx`: 12 medidas, cartões com variação, gráfico de cada uma, tabela com setas verde/vermelha conforme o objetivo), estratégias, antes e depois, dados. **Código de acesso aleatório** (6 caracteres sem 0/O/1/I) com copiar, gerar outro e mandar no WhatsApp.
 - **Pedidos** do "Quero ser aluno".
 - **Contratos** (`Contratos.jsx`): novo a partir do serviço, renovar, encerrar, cancelar, "Recebi" (lança no caixa), resumo pra imprimir/PDF. Criar/renovar atualiza plano e vencimento do aluno.
 - **Caixa** (`Caixa.jsx`): entradas e saídas por mês, saldo, mensalidades em aberto, lançamento com categoria/forma/aluno, gráfico de 6 meses.
@@ -38,11 +38,12 @@ Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primei
 - **Portfólio** (`Portfolio.jsx`): tudo que os alunos enviaram; antes e depois de cada um; mostrar no site (só se autorizado) e esconder rosto.
 - **Relatórios** (`Relatorios.jsx`): empresa (receita, despesas, lucro, previsto, ticket, atrasos, frequência, objetivos, modalidades) e por aluno (frequência, evolução, pagamentos, metas). Imprimir.
 - **Configurações** (`Config.jsx`): nome, WhatsApp (placeholder `(  ) 9 9999-9999`), Instagram, e-mail, cidade, CREF, horário de atendimento por dia, lembrete de pesagem (dias), aviso de vencimento (dias), trocar senha, sair, baixar/restaurar cópia (JSON), voltar ao exemplo.
+- **Suporte** (`Suporte.jsx`): perguntas rápidas e contato da Nukze (WhatsApp e suporte@nukze.com.br).
 - `Confirma.jsx`: caixa de confirmação no visual do site (no lugar do `confirm()`), usada em apagar foto, medida, treino, aluno, lançamento, serviço etc.
 
 ## Área do aluno (`src/app/AreaAluno.jsx`)
 
-- Abas: Treino (com treino guiado), Dieta, **Peso** (registro rápido de peso e altura, próxima pesagem, **lembrete no calendário do celular** via arquivo `.ics` que repete a cada N dias, gráfico), **Medidas** (completas), **Fotos** (antes e depois com autorização; botão de apagar com confirmação), Metas.
+- Abas: Treino (com treino guiado: `montaPassos` em `Guiado.jsx` monta aquecimento, séries e rodadas de bi-set com descanso só no fim da rodada; **"Prepare-se!" aos 10 s** do fim do descanso com bipe duplo e vibração), Dieta, **Peso** (registro rápido de peso e altura, próxima pesagem, **lembrete no calendário do celular** via arquivo `.ics` que repete a cada N dias, gráfico), **Medidas** (completas), **Fotos** (antes e depois com autorização; botão de apagar com confirmação), Metas.
 - Aviso "Hora de se pesar!" no topo quando passou do prazo.
 - PWA: `public/manifest.webmanifest`, `public/sw.js` (escopo `/`), botão Instalar app (`InstalaApp.jsx`). Aberto como app vai direto pro último aluno (`mz-aluno`).
 

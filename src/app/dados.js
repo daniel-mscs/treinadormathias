@@ -125,7 +125,7 @@ function extras() {
       },
     ],
     config: configPadrao(),
-    conta: null,
+    contas: [],
   }
 }
 
@@ -162,7 +162,9 @@ function completa(e) {
   const x = extras()
   for (const k of ['servicos', 'caixa', 'contratos', 'config'])
     if (!e[k]) e[k] = x[k]
-  if (e.conta === undefined) e.conta = null
+  // login antigo (uma conta só) vira a lista de acessos
+  if (!e.contas) e.contas = e.conta ? [{ nome: '', ...e.conta }] : []
+  delete e.conta
   e.config = { ...configPadrao(), ...e.config }
   e.alunos.forEach((a) => {
     a.fotos = a.fotos || []
@@ -536,9 +538,9 @@ export function mudaAluno(id, fn) {
   })
 }
 export function restaura() {
-  const conta = estado.conta // restaurar a demo não apaga o login
+  const contas = estado.contas // restaurar a demo não apaga os logins
   estado = completa(semente())
-  estado.conta = conta
+  estado.contas = contas
   salva()
   avisa()
 }
@@ -661,22 +663,29 @@ async function hash(t) {
     x.toString(16).padStart(2, '0'),
   ).join('')
 }
-export async function criaConta(email, senha) {
+const limpa = (email) => email.trim().toLowerCase()
+// cria um acesso novo ou troca a senha de um que já existe
+export async function criaConta(email, senha, nome = '') {
   const h = await hash(senha)
-  muda((s) => (s.conta = { email: email.trim().toLowerCase(), hash: h }))
-  entra()
+  const em = limpa(email)
+  muda((s) => {
+    const c = s.contas.find((x) => x.email === em)
+    if (c) c.hash = h
+    else s.contas.push({ nome: nome.trim(), email: em, hash: h })
+  })
+}
+export function apagaConta(email) {
+  muda((s) => (s.contas = s.contas.filter((x) => x.email !== limpa(email))))
 }
 export async function confere(email, senha) {
-  const c = estado.conta
-  if (!c) return false
-  return (
-    c.email === email.trim().toLowerCase() && c.hash === (await hash(senha))
-  )
+  const c = estado.contas.find((x) => x.email === limpa(email))
+  return !!c && c.hash === (await hash(senha))
 }
 const SESSAO = 'mz-sessao'
-export function entra() {
+// guarda quem entrou (e-mail) só nesta aba/sessão
+export function entra(email) {
   try {
-    sessionStorage.setItem(SESSAO, '1')
+    sessionStorage.setItem(SESSAO, limpa(email))
   } catch {
     /* sem armazenamento */
   }
@@ -688,10 +697,14 @@ export function sai() {
     /* sem armazenamento */
   }
 }
-export function logado() {
+export function quemEntrou() {
   try {
-    return sessionStorage.getItem(SESSAO) === '1'
+    return sessionStorage.getItem(SESSAO) || ''
   } catch {
-    return false
+    return ''
   }
+}
+export function logado() {
+  const em = quemEntrou()
+  return !!em && estado.contas.some((x) => x.email === em)
 }

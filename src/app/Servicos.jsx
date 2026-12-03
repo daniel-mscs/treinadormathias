@@ -40,10 +40,11 @@ export default function Servicos({ loja }) {
         </div>
         <button
           className="pn-bt"
-          onClick={() =>
+          onClick={() => {
+            const id = uid()
             muda((s) =>
-              s.servicos.push({
-                id: uid(),
+              s.servicos.unshift({
+                id,
                 nome: 'Novo serviço',
                 preco: '',
                 periodo: 'mês',
@@ -53,7 +54,14 @@ export default function Servicos({ loja }) {
                 ativo: false,
               }),
             )
-          }
+            // já abre pra editar: rola até o novo e seleciona o nome
+            setTimeout(() => {
+              const el = document.getElementById('sv-' + id)
+              el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+              el?.focus({ preventScroll: true })
+              el?.select()
+            }, 60)
+          }}
         >
           <Plus size={16} /> Novo serviço
         </button>
@@ -66,6 +74,7 @@ export default function Servicos({ loja }) {
           >
             <div className="sv__topo">
               <input
+                id={'sv-' + x.id}
                 className="sv__nome"
                 aria-label="Nome do serviço"
                 value={x.nome}

@@ -6,7 +6,7 @@ import { confere, criaConta, entra, useLoja } from './dados'
 // indo direto em #/painel. No primeiro acesso, ele cria o e-mail e a senha.
 export default function Login({ pronto, fecha }) {
   const loja = useLoja()
-  const primeira = !loja.conta
+  const primeira = !loja.contas.length
   const [f, setF] = useState({ email: '', senha: '', repete: '' })
   const [erro, setErro] = useState('')
   const [indo, setIndo] = useState(false)
@@ -34,10 +34,11 @@ export default function Login({ pronto, fecha }) {
         return setErro('As senhas não são iguais.')
       }
       await criaConta(f.email, f.senha)
+      entra(f.email)
       return pronto()
     }
     if (await confere(f.email, f.senha)) {
-      entra()
+      entra(f.email)
       return pronto()
     }
     setIndo(false)
