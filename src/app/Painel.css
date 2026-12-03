@@ -3139,3 +3139,18 @@ td.ruim {
 .cf-contas {
   margin-bottom: 14px;
 }
+
+/* área do aluno no celular: as 6 abas em 2 linhas (3 por linha), sem arrastar */
+@media (max-width: 640px) {
+  .pa-abas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+  .pa-abas button {
+    justify-content: center;
+    padding: 10px 6px;
+    font-size: 13px;
+    gap: 5px;
+  }
+}
