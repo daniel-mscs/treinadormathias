@@ -12,6 +12,61 @@ Baixa em tamanho cheio e usa como `ator.png` em todos os exercícios. Se não go
 
 O primeiro teste (elevação lateral) saiu com o ator certinho, mas o braço parava em uns 45 graus e ele fez 3 repetições. Só com texto o Flow não acerta o ângulo final. Agora cada exercício tem **duas imagens**: o começo (A) e o fim do movimento (B), com os ângulos descritos. O vídeo vai de A até B, e o script do app faz a volta sozinho (vai e volta), então o movimento sempre chega na posição certa.
 
+## Já no app (03/12/2026)
+
+| Exercício | Chave | Situação |
+| --- | --- | --- |
+| Levantamento terra | `terra` | pronto (ator novo) |
+| Agachamento livre | `agachamento` | pronto |
+| Remada curvada | `remada` | pronto (só o final do vídeo) |
+| Elevação lateral | `elevacao` | pronto (só a última subida) |
+| Supino reto | `supino` | refazer pelo **modelo das 4 imagens** (o vídeo não encostava a barra no peito) |
+
+Todo o resto: escolher entre vídeo (A + B no Frames to Video, seção 3) ou o modelo das 4 imagens abaixo. Quando o Flow errar o movimento, vai direto nas 4 imagens.
+
+## Modelo das 4 imagens (quando o vídeo não sai certo)
+
+Gera 4 imagens do mesmo exercício e eu junto em um vídeo em loop (com transição suave, ida e volta).
+
+1. **Imagem 1** com a imagem do ator como referência.
+2. **Imagens 2, 3 e 4 editando a imagem 1** (não a do ator). Assim câmera, fundo, barra e pesos ficam iguais e só o corpo muda.
+3. Ordem do movimento: 1 = começo, 2 = um terço, 3 = dois terços, 4 = fim.
+4. Nomes: `chave-1.png` até `chave-4.png` (ex.: `supino-1.png`).
+
+Frase pra começar as edições (2, 3 e 4):
+
+```
+Edit this exact image. Keep everything identical: the same man, outfit, equipment, weights, camera angle, framing, lighting and background. Change ONLY his body position: [POSIÇÃO]. Photorealistic, correct anatomy, five fingers on each hand, no text, no logos.
+```
+
+### Supino reto nas 4 imagens (`supino-1.png` a `supino-4.png`)
+
+Imagem 1 (com a imagem do ator como referência):
+
+```
+The same man from the reference image: same face, hair, beard, body and outfit (black fitted t-shirt, charcoal shorts, white socks, black shoes). Left side profile view, camera at bench height. He is lying flat on his back on a flat bench, feet flat on the floor, buttocks on the bench. He holds a long steel Olympic barbell directly above his shoulders with both arms fully straight and vertical, grip slightly wider than shoulders. The barbell is LOADED: one large black rubber weight plate (45 cm diameter) on EACH end, both plates the same size, clearly visible, secured with metal collars. Dark modern gym, black rubber floor, soft warm key light, full body, bench and barbell with both plates centered in frame with space around, 16:9, photorealistic, sharp, correct anatomy and five fingers on each hand, no logos, no text.
+```
+
+Imagem 2 (editando a 1):
+
+```
+Edit this exact image. Keep everything identical: the same man, outfit, bench, barbell with the same two black plates, camera angle, framing, lighting and background. Change ONLY his arms: the barbell is lowered one third of the way down toward his chest, elbows slightly bent, forearms vertical under the bar. Photorealistic, correct anatomy, five fingers on each hand, no text, no logos.
+```
+
+Imagem 3 (editando a 1):
+
+```
+Edit this exact image. Keep everything identical: the same man, outfit, bench, barbell with the same two black plates, camera angle, framing, lighting and background. Change ONLY his arms: the barbell is lowered two thirds of the way down, a few centimetres above his chest, elbows bent about 100 degrees, upper arms at 45 degrees from the torso, forearms vertical under the bar. Photorealistic, correct anatomy, five fingers on each hand, no text, no logos.
+```
+
+Imagem 4 (editando a 1):
+
+```
+Edit this exact image. Keep everything identical: the same man, outfit, bench, barbell with the same two black plates, camera angle, framing, lighting and background. Change ONLY his arms: the barbell is now TOUCHING his chest at the nipple line, elbows bent about 80 degrees, upper arms at 45 degrees from the torso (not flared out), forearms vertical directly under the bar, wrists straight. Photorealistic, correct anatomy, five fingers on each hand, no text, no logos.
+```
+
+Conferir: as 4 com as mesmas anilhas, mesma posição do banco no quadro, e na 4 a barra encostando no peito.
+
 ## Como fazer no Flow (passo a passo)
 
 1. Baixa a imagem do ator (link acima) e usa como referência em tudo.
