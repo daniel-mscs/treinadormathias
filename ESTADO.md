@@ -41,6 +41,9 @@ Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primei
 - **Suporte** (`Suporte.jsx`): perguntas rápidas e contato da Nukze (WhatsApp e suporte@nukze.com.br).
 - `Confirma.jsx`: caixa de confirmação no visual do site (no lugar do `confirm()`), usada em apagar foto, medida, treino, aluno, lançamento, serviço etc.
 
+- Objetivo do aluno e categoria do caixa com "+ Outro" (`Escolhe.jsx`), guardados em `config.objetivos` e `config.categorias`. Formas de pagamento com cartão de crédito e débito. Serviços: com a lista vazia aparece "Usar modelos de exemplo" (3 planos ocultos e sem preço).
+- Home: antes e depois num carrossel (1/2/3 por vez, setas e bolinhas, até 12, mais recentes primeiro).
+
 ## Área do aluno (`src/app/AreaAluno.jsx`)
 
 - Abas: Treino (com treino guiado: `montaPassos` em `Guiado.jsx` monta aquecimento, séries e rodadas de bi-set com descanso só no fim da rodada; **"Prepare-se!" aos 10 s** do fim do descanso com bipe duplo e vibração), Dieta, **Peso** (registro rápido de peso e altura, próxima pesagem, **lembrete no calendário do celular** via arquivo `.ics` que repete a cada N dias, gráfico), **Medidas** (completas), **Fotos** (antes e depois com autorização; botão de apagar com confirmação), Metas.
@@ -64,6 +67,7 @@ Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primei
 - SQL em `supabase/` (testado num Postgres local com o esquema do Supabase simulado):
   - `00-confere-antes.sql`: só leitura; lista as regras (RLS) de todas as tabelas. Como o login (auth.users) é o mesmo pra todas as empresas, nenhuma regra da Nukze/Rezenha pode liberar dados só por "estar logado".
   - `01-mathias.sql`: tabelas `mz_*`, RLS (equipe do Mathias = quem está em `mz_equipe`), funções do aluno pelo código (`mz_aluno`, `mz_aluno_medida`, `mz_aluno_treino`, `mz_aluno_metas`, `mz_aluno_foto`, `mz_aluno_apaga_foto`, `mz_aluno_autoriza`) e `mz_resultados` (antes e depois publicados). Fotos guardadas reduzidas na tabela (só saem pelas funções e pelo painel). Pode rodar de novo sem erro.
+  - `03-portfolio.sql`: tabela `mz_portfolio` (antes e depois que o Mathias adiciona, com `autorizado` obrigatório pra `publicar`) e `mz_resultados`/`mz_foto_pode` incluindo ela. Worker: `POST /api/foto?portfolio=1` e `DELETE /api/foto/arquivo/<chave>` (só equipe, confere `mz_eh_equipe`).
   - `02-equipe.sql`: põe o login do Mathias na equipe. O Daniel não entra na lista: `mz_eh_equipe()` também libera o dono da Nukze (`nukze_eh_dono()`), pra suporte invisível.
 - **Fotos dos alunos fora do Supabase**: `mz_fotos` guarda só a `chave` do arquivo; a imagem vai pro **Cloudflare R2** (bucket privado). O worker do site sobe e entrega a imagem e pergunta `mz_foto_pode(chave, codigo)` antes de mostrar. Falta: o Daniel ativar o R2 e criar o bucket; o worker ganhar o código das rotas `/api/foto`.
 - Imagens do site (logo, exercícios, foto do Mathias) ficam no próprio repo (`public/`), servidas pela Cloudflare.

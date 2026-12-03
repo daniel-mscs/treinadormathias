@@ -7,7 +7,7 @@ import {
   Star,
   Trash2,
 } from 'lucide-react'
-import { muda, reais, uid } from './dados'
+import { muda, reais, servicosExemplo, uid } from './dados'
 import { pergunta } from './Confirma'
 
 // Serviços (planos) do personal: o que estiver ativo aparece na seção
@@ -185,7 +185,20 @@ export default function Servicos({ loja }) {
           </section>
         ))}
         {!lista.length && (
-          <p className="pn-vazio">Nenhum serviço. Crie o primeiro.</p>
+          <section className="pn-caixa sv-modelos">
+            <h2>Comece pelos modelos</h2>
+            <p className="pn-sub">
+              Três planos de exemplo (consultoria online, presencial 2x e 3x)
+              com descrição e o que inclui. Eles entram ocultos e sem preço:
+              ajuste, coloque o valor e toque em "No site" pra publicar.
+            </p>
+            <button
+              className="pn-bt"
+              onClick={() => muda((s) => s.servicos.push(...servicosExemplo()))}
+            >
+              <Plus size={16} /> Usar modelos de exemplo
+            </button>
+          </section>
         )}
       </div>
     </>

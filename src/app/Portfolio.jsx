@@ -1,7 +1,32 @@
 import { useState } from 'react'
-import { EyeOff, Globe, ShieldAlert, ShieldCheck } from 'lucide-react'
-import { dataBR, mudaAluno } from './dados'
-import { Comparador, Foto, parDoAluno, sugereLegenda } from './AntesDepois'
+import {
+  Camera,
+  EyeOff,
+  Globe,
+  Plus,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+} from 'lucide-react'
+import {
+  dataBR,
+  hoje,
+  modoOnline,
+  muda,
+  mudaAluno,
+  objetivosDe,
+  uid,
+} from './dados'
+import {
+  Comparador,
+  Foto,
+  parDoAluno,
+  reduzFoto,
+  sugereLegenda,
+} from './AntesDepois'
+import { apagaArquivo, enviaArquivo } from './banco'
+import { pergunta } from './Confirma'
+import Escolhe from './Escolhe'
 
 // Meu portfólio: tudo que os alunos enviaram fica guardado aqui. Cada aluno
 // com 2 fotos ou mais vira um antes e depois; o Mathias escolhe quais
@@ -45,6 +70,8 @@ export default function Portfolio({ loja, abre }) {
           </button>
         ))}
       </div>
+      <Proprios loja={loja} />
+      <h2 className="pf-tit">Dos alunos do app</h2>
       {!lista.length && (
         <p className="pn-vazio">
           Nada aqui ainda. As fotos que os alunos enviam pela área deles
@@ -120,6 +147,257 @@ export default function Portfolio({ loja, abre }) {
             </article>
           )
         })}
+      </div>
+    </>
+  )
+}
+
+// ---------- antes e depois que o Mathias adiciona (fora do app) ----------
+async function preparaFoto(arquivo, data) {
+  const img = await reduzFoto(arquivo)
+  if (!modoOnline) return { img, data }
+  const blob = await (await fetch(img)).blob()
+  const r = await enviaArquivo(blob, data)
+  return { chave: r.chave, data }
+}
+
+function NovoProprio({ loja, fecha }) {
+  const [f, setF] = useState({
+    antes: null,
+    depois: null,
+    dataAntes: '',
+    dataDepois: hoje(),
+    objetivo: objetivosDe(loja.config)[0],
+    legenda: '',
+    semRosto: false,
+    autorizado: false,
+  })
+  const [indo, setIndo] = useState(false)
+  const [erro, setErro] = useState('')
+  const set = (k) => (e) =>
+    setF((x) => ({
+      ...x,
+      [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value,
+    }))
+  async function salva(e) {
+    e.preventDefault()
+    if (!f.antes || !f.depois)
+      return setErro('Escolha a foto de antes e a de depois.')
+    setIndo(true)
+    setErro('')
+    try {
+      const antes = await preparaFoto(f.antes, f.dataAntes || f.dataDepois)
+      const depois = await preparaFoto(f.depois, f.dataDepois)
+      muda((s) => {
+        s.portfolio = [
+          {
+            id: uid(),
+            antes,
+            depois,
+            objetivo: f.objetivo,
+            legenda: f.legenda.trim(),
+            semRosto: f.semRosto,
+            autorizado: f.autorizado,
+            publicar: false,
+          },
+          ...(s.portfolio || []),
+        ]
+      })
+      fecha()
+    } catch (er) {
+      setErro(er.message || 'Não deu pra salvar.')
+      setIndo(false)
+    }
+  }
+  return (
+    <form className="pn-caixa pn-form pf-novo" onSubmit={salva}>
+      <h2>Novo antes e depois</h2>
+      <div className="pf-novo__fotos">
+        {[
+          ['antes', 'dataAntes', 'Foto de antes'],
+          ['depois', 'dataDepois', 'Foto de depois'],
+        ].map(([k, d, t]) => (
+          <div key={k} className="pf-novo__foto">
+            <label className="pf-novo__escolhe">
+              {f[k] ? (
+                <img src={URL.createObjectURL(f[k])} alt="" />
+              ) : (
+                <span>
+                  <Camera size={22} />
+                  {t}
+                </span>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                  const a = e.target.files?.[0]
+                  if (a) setF((x) => ({ ...x, [k]: a }))
+                }}
+              />
+            </label>
+            <label>
+              Data
+              <input type="date" value={f[d]} max={hoje()} onChange={set(d)} />
+            </label>
+          </div>
+        ))}
+      </div>
+      <div className="pn-form pn-form--linha">
+        <Escolhe
+          rotulo="Objetivo"
+          valor={f.objetivo}
+          opcoes={objetivosDe(loja.config)}
+          muda={(v) => setF((x) => ({ ...x, objetivo: v }))}
+          salvaNova={(t) =>
+            muda((s) => {
+              s.config.objetivos = [...(s.config.objetivos || []), t]
+            })
+          }
+        />
+        <label className="pn-cresce">
+          Legenda (opcional)
+          <input
+            value={f.legenda}
+            onChange={set('legenda')}
+            placeholder="Ex.: −8 kg em 4 meses"
+          />
+        </label>
+      </div>
+      <label className="ad-opcao">
+        <input
+          type="checkbox"
+          checked={f.semRosto}
+          onChange={set('semRosto')}
+        />
+        <EyeOff size={15} /> Esconder o rosto
+      </label>
+      <label className="ad-opcao">
+        <input
+          type="checkbox"
+          checked={f.autorizado}
+          onChange={set('autorizado')}
+        />
+        <ShieldCheck size={15} /> Tenho autorização por escrito da pessoa pra
+        mostrar essas fotos no site
+      </label>
+      {erro && <span className="pt-erro">{erro}</span>}
+      <div className="pn-chips">
+        <button className="pn-bt" type="submit" disabled={indo}>
+          <Plus size={16} /> {indo ? 'Enviando...' : 'Salvar'}
+        </button>
+        <button type="button" className="pn-bt pn-bt--linha" onClick={fecha}>
+          Cancelar
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function Proprios({ loja }) {
+  const [novo, setNovo] = useState(false)
+  const lista = loja.portfolio || []
+  const grava = (id, fn) =>
+    muda((s) => {
+      const x = s.portfolio.find((y) => y.id === id)
+      if (x) fn(x)
+    })
+  return (
+    <>
+      <div className="pn-cab pf-cab">
+        <h2 className="pf-tit">Adicionados por você</h2>
+        {!novo && (
+          <button className="pn-bt" onClick={() => setNovo(true)}>
+            <Plus size={16} /> Novo antes e depois
+          </button>
+        )}
+      </div>
+      {novo && <NovoProprio loja={loja} fecha={() => setNovo(false)} />}
+      {!lista.length && !novo && (
+        <p className="pn-vazio">
+          Adicione resultados de quem treinou com você antes do app (com a
+          autorização da pessoa).
+        </p>
+      )}
+      <div className="pf-grade">
+        {lista.map((x) => (
+          <article key={x.id} className="pn-caixa pf">
+            <Comparador
+              antes={<Foto f={x.antes} />}
+              depois={<Foto f={x.depois} />}
+              semRosto={x.semRosto}
+            />
+            <label className="pn-form">
+              <input
+                value={x.legenda}
+                placeholder="Legenda (ex.: −8 kg em 4 meses)"
+                onChange={(e) =>
+                  grava(x.id, (y) => (y.legenda = e.target.value))
+                }
+              />
+            </label>
+            <small className="pf__leg">{x.objetivo}</small>
+            <div className="pf__bts">
+              <label className="ad-opcao">
+                <input
+                  type="checkbox"
+                  checked={!!x.semRosto}
+                  onChange={(e) =>
+                    grava(x.id, (y) => (y.semRosto = e.target.checked))
+                  }
+                />
+                <EyeOff size={15} /> Esconder rosto
+              </label>
+              <label className="ad-opcao">
+                <input
+                  type="checkbox"
+                  checked={!!x.autorizado}
+                  onChange={(e) =>
+                    grava(x.id, (y) => {
+                      y.autorizado = e.target.checked
+                      if (!y.autorizado) y.publicar = false
+                    })
+                  }
+                />
+                <ShieldCheck size={15} /> Tenho autorização por escrito
+              </label>
+              <label className="ad-opcao">
+                <input
+                  type="checkbox"
+                  disabled={!x.autorizado}
+                  checked={!!(x.autorizado && x.publicar)}
+                  onChange={(e) =>
+                    grava(x.id, (y) => (y.publicar = e.target.checked))
+                  }
+                />
+                <Globe size={15} /> Mostrar no site
+              </label>
+            </div>
+            <button
+              className="pn-bt pn-bt--linha pn-bt--perigo"
+              onClick={async () => {
+                if (
+                  !(await pergunta({
+                    titulo: 'Apagar este antes e depois?',
+                    texto: 'As duas fotos saem do portfólio e do site.',
+                    sim: 'Apagar',
+                  }))
+                )
+                  return
+                muda((s) => {
+                  s.portfolio = s.portfolio.filter((y) => y.id !== x.id)
+                })
+                if (modoOnline) {
+                  apagaArquivo(x.antes.chave)
+                  apagaArquivo(x.depois.chave)
+                }
+              }}
+            >
+              <Trash2 size={15} /> Apagar
+            </button>
+          </article>
+        ))}
       </div>
     </>
   )

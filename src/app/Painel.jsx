@@ -42,6 +42,7 @@ import { fonteGif } from './movimentos'
 import {
   MODALIDADES,
   OBJETIVOS,
+  objetivosDe,
   dataBR,
   diasDesde,
   iniciaEquipe,
@@ -65,6 +66,7 @@ import Relatorios from './Relatorios'
 import Portfolio from './Portfolio'
 import Config from './Config'
 import Suporte from './Suporte'
+import Escolhe from './Escolhe'
 import Login from './Login'
 import { saiEquipe, sessaoEquipe } from './banco'
 import { EditaAntesDepois } from './AntesDepois'
@@ -363,7 +365,14 @@ function ListaAlunos({ loja, abre }) {
   )
 }
 
+// guarda um objetivo novo nas opções (Configurações)
+const salvaObjetivo = (t) =>
+  muda((s) => {
+    s.config.objetivos = [...(s.config.objetivos || []), t]
+  })
+
 function NovoAluno({ pronto, base = {} }) {
+  const loja = useLoja()
   const [f, setF] = useState({
     nome: '',
     fone: '',
@@ -394,14 +403,14 @@ function NovoAluno({ pronto, base = {} }) {
           placeholder="(  ) 9 9999-9999"
         />
       </label>
-      <label>
-        Objetivo
-        <select value={f.objetivo} onChange={set('objetivo')}>
-          {OBJETIVOS.map((o) => (
-            <option key={o}>{o}</option>
-          ))}
-        </select>
-      </label>
+      <Escolhe
+        rotulo="Objetivo"
+        valor={f.objetivo}
+        opcoes={objetivosDe(loja.config)}
+        muda={(v) => setF((x) => ({ ...x, objetivo: v }))}
+        salvaNova={salvaObjetivo}
+        placeholder="Ex.: Preparação pra corrida"
+      />
       <label>
         Modalidade
         <select value={f.modalidade} onChange={set('modalidade')}>
@@ -1182,6 +1191,7 @@ function CodigoAluno({ aluno }) {
 }
 
 function EditaDados({ aluno, volta }) {
+  const loja = useLoja()
   const m = (k) => (v) => mudaAluno(aluno.id, (a) => (a[k] = v))
   return (
     <section className="pn-caixa">
@@ -1194,17 +1204,14 @@ function EditaDados({ aluno, volta }) {
           inputMode="tel"
           placeholder="(  ) 9 9999-9999"
         />
-        <label>
-          Objetivo
-          <select
-            value={aluno.objetivo}
-            onChange={(e) => m('objetivo')(e.target.value)}
-          >
-            {OBJETIVOS.map((o) => (
-              <option key={o}>{o}</option>
-            ))}
-          </select>
-        </label>
+        <Escolhe
+          rotulo="Objetivo"
+          valor={aluno.objetivo}
+          opcoes={objetivosDe(loja.config)}
+          muda={m('objetivo')}
+          salvaNova={salvaObjetivo}
+          placeholder="Ex.: Preparação pra corrida"
+        />
         <label>
           Modalidade
           <select

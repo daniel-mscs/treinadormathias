@@ -32,7 +32,7 @@ const AJUDA = [
   ],
   [
     'Como coloco um antes e depois no site?',
-    'O aluno envia as fotos e marca a autorização na área dele. Depois, em Portfólio, você escolhe "Mostrar no site" e pode esconder o rosto.',
+    'Dos alunos do app: o aluno envia as fotos e marca a autorização na área dele; em Portfólio você escolhe "Mostrar no site". De quem treinou antes do app: em Portfólio, "Novo antes e depois", com a autorização por escrito da pessoa. Na home eles aparecem num carrossel, os mais recentes primeiro.',
   ],
   [
     'Os dados ficam salvos onde?',
@@ -52,14 +52,14 @@ export default function Suporte() {
         <div>
           <h2>Precisa de ajuda?</h2>
           <p className="pn-sub">
-            Fale com a Nukze, que faz e cuida do seu site. Resposta em até 24h
-            úteis.
+            Fale com a Nukze, que faz e cuida do seu sistema. Resposta em até
+            24h úteis.
           </p>
         </div>
         <div className="sp-bts">
           <a
             className="pn-bt"
-            href={`https://wa.me/${NUKZE_ZAP}?text=${encodeURIComponent('Oi! Sou o Mathias Ziegler, preciso de ajuda com o painel do meu site.')}`}
+            href={`https://wa.me/${NUKZE_ZAP}?text=${encodeURIComponent('Oi! Sou o Mathias Ziegler, preciso de ajuda com o meu sistema.')}`}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -67,7 +67,7 @@ export default function Suporte() {
           </a>
           <a
             className="pn-bt pn-bt--linha"
-            href={`mailto:${NUKZE_EMAIL}?subject=${encodeURIComponent('Suporte · site do Mathias Ziegler')}`}
+            href={`mailto:${NUKZE_EMAIL}?subject=${encodeURIComponent('Suporte · sistema do Mathias Ziegler')}`}
           >
             <Mail size={16} /> {NUKZE_EMAIL}
           </a>
