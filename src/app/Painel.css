@@ -317,7 +317,7 @@
 
 .pn-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 10px;
   margin-bottom: 14px;
 }
@@ -337,8 +337,8 @@
 .pn-kpis b {
   font-family: var(--pt-dis);
   font-weight: 400;
-  font-size: clamp(24px, 2.6vw, 38px);
-  overflow-wrap: anywhere;
+  font-size: clamp(22px, 1.9vw, 32px);
+  white-space: nowrap;
   line-height: 1;
   color: var(--pn-cor);
 }
@@ -607,7 +607,7 @@ label.pn-form {
 }
 .pn-ex {
   display: grid;
-  grid-template-columns: 60px 2fr 0.6fr 0.8fr 0.9fr 0.8fr 1.6fr auto;
+  grid-template-columns: 60px 2fr 0.6fr 0.8fr 0.9fr 0.8fr 1.6fr 168px;
   gap: 6px;
   align-items: center;
 }
@@ -2856,4 +2856,286 @@ td.ruim {
   .pn:has(.ct-imp) .pn-meio > :not(.ct-imp) {
     display: none !important;
   }
+}
+
+/* editor de treino: alinhamento, grupos (bi-set) e opções avançadas */
+.pn-ex > * {
+  min-width: 0;
+}
+.pn-ex input {
+  width: 100%;
+}
+.pn-ex-bloco {
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+.pn-exs {
+  padding-left: 12px;
+}
+.pn-ex-bloco--grupo::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: 0;
+  bottom: -8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--pn-cor);
+}
+.pn-ex-bloco--ini::before {
+  top: 26px;
+}
+.pn-ex-bloco--fim::before {
+  bottom: 0;
+}
+.pn-grupo {
+  justify-self: start;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #000;
+  background: var(--pn-cor);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.pn-icone.on {
+  background: color-mix(in srgb, var(--pn-cor) 20%, transparent);
+  color: var(--pn-cor);
+}
+.pn-icone.tem {
+  color: var(--pn-cor);
+}
+.pn-ex__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 66px;
+}
+.pn-ex__tags em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--pn-cor) 60%, transparent);
+  color: var(--pn-cor);
+}
+.pn-ex__tags em.aq {
+  border-color: #7dd3fc80;
+  color: #7dd3fc;
+}
+.pn-avanc {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  margin-left: 66px;
+  border-radius: 14px;
+  border: 1px solid #ffffff17;
+  background: #ffffff05;
+}
+@media (min-width: 900px) {
+  .pn-avanc {
+    grid-template-columns: 1fr 1.2fr;
+  }
+  .pn-avanc__aq {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 899px) {
+  .pn-avanc,
+  .pn-ex__tags {
+    margin-left: 0;
+    padding-left: 0;
+  }
+  .pn-avanc {
+    padding: 12px;
+  }
+}
+.pn-avanc label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: #cfcfc7;
+}
+.pn-avanc small {
+  color: var(--pt-suave);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.pn-avanc select,
+.pn-avanc input:not([type='checkbox']) {
+  font: 14px var(--pt-txtf);
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid #ffffff24;
+  background: #ffffff08;
+  color: inherit;
+  min-width: 0;
+}
+.pn-avanc__junta span {
+  display: grid;
+  gap: 2px;
+}
+.pn-avanc__aq {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  border: 1px solid #7dd3fc33;
+  border-radius: 12px;
+  padding: 10px 12px 12px;
+  margin: 0;
+}
+.pn-avanc__aq legend {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7dd3fc;
+  padding: 0 6px;
+}
+
+/* treino guiado: tags, aquecimento e "prepare-se" */
+.gd-tag {
+  font-style: normal;
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pn-cor);
+  color: #000;
+}
+.gd-tag--aq {
+  background: #7dd3fc;
+}
+.gd-series--aq i.agora,
+.gd-series--aq i.ok {
+  background: #7dd3fc !important;
+  border-color: #7dd3fc !important;
+}
+.gd-dica--tec svg {
+  color: var(--pn-cor);
+}
+.gd-descanso--prep .gd-anel {
+  stroke: #ff9f43;
+}
+.gd-descanso--prep .gd-descanso__txt small {
+  color: #ff9f43;
+  font-weight: 800;
+  animation: gd-pisca 0.8s ease-in-out infinite alternate;
+}
+.gd-descanso__txt em {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 4px;
+  max-width: 160px;
+  text-align: center;
+}
+@keyframes gd-pisca {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* área do aluno: marcações do treino */
+.pa-tags {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+.pa-tags em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pn-cor);
+  color: #000;
+}
+.pa-tags em.aq {
+  background: #7dd3fc;
+}
+.pa-exs li.pa-ex--grupo {
+  border-left: 3px solid var(--pn-cor);
+  padding-left: 10px;
+}
+
+/* suporte */
+.sp-contato {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px 18px;
+}
+.sp-contato h2 {
+  margin: 0 0 4px;
+}
+.sp-icone {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--pn-cor) 16%, transparent);
+  color: var(--pn-cor);
+}
+.sp-bts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sp-faq {
+  display: grid;
+  gap: 8px;
+}
+.sp-item {
+  border: 1px solid #ffffff14;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.sp-item.on {
+  border-color: color-mix(in srgb, var(--pn-cor) 50%, transparent);
+}
+.sp-item button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  text-align: left;
+}
+.sp-item.on button svg {
+  transform: rotate(180deg);
+  color: var(--pn-cor);
+}
+.sp-item p {
+  margin: 0;
+  padding: 0 16px 16px;
+  color: #cfcfc7;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.cf-contas__quem {
+  display: grid;
+  margin-right: auto;
+}
+.cf-contas__quem small {
+  color: var(--pt-suave);
+}
+.cf-contas {
+  margin-bottom: 14px;
 }

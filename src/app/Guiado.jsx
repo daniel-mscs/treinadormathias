@@ -10,6 +10,7 @@ import {
   SkipForward,
   Trophy,
   X,
+  Zap,
 } from 'lucide-react'
 import { pergunta } from './Confirma'
 import Gif from './Gif'
@@ -33,6 +34,103 @@ export function segundos(txt) {
   if (isNaN(n)) return 60
   return /min/.test(s) ? Math.round(n * 60) : Math.round(n)
 }
+// Técnicas avançadas (o personal escolhe no painel) e o que o aluno faz
+export const TECNICAS = {
+  '': ['Normal', ''],
+  drop: [
+    'Drop-set',
+    'Na última série, ao falhar, tire 20 a 30% da carga e continue sem descanso.',
+  ],
+  restpause: [
+    'Rest-pause',
+    'Ao falhar, descanse 10 a 15 s e faça mais repetições com a mesma carga.',
+  ],
+  piramideC: [
+    'Pirâmide crescente',
+    'Aumente a carga a cada série e diminua as repetições.',
+  ],
+  piramideD: [
+    'Pirâmide decrescente',
+    'Comece pesado e diminua a carga a cada série.',
+  ],
+  cluster: [
+    'Cluster',
+    'Divida a série em blocos curtos com 10 a 20 s de pausa entre eles.',
+  ],
+  fst7: [
+    'FST-7',
+    '7 séries com descanso curto (30 a 45 s), buscando o máximo de pump.',
+  ],
+  isometria: [
+    'Isometria',
+    'Segure parado na posição mais difícil pelo tempo indicado.',
+  ],
+  negativa: ['Negativa', 'Desça devagar, contando 3 a 4 segundos na volta.'],
+  parcial: [
+    'Parciais',
+    'Ao falhar, faça repetições curtas na parte mais forte do movimento.',
+  ],
+}
+// nome do grupo de exercícios ligados (feitos em sequência, sem descanso)
+export const nomeGrupo = (n) =>
+  n === 2 ? 'Bi-set' : n === 3 ? 'Tri-set' : n > 3 ? 'Circuito' : ''
+
+// grupos de exercícios: cada um com os seguintes marcados "junto com o próximo"
+export function grupos(exs) {
+  const g = []
+  for (let i = 0; i < exs.length; i++) {
+    const atual = [i]
+    while (exs[i]?.junta && i + 1 < exs.length) atual.push(++i)
+    g.push(atual)
+  }
+  return g
+}
+
+// Passo a passo do treino: aquecimento, séries de trabalho e, nos grupos,
+// uma série de cada exercício por rodada, com o descanso no fim da rodada.
+export function montaPassos(exs) {
+  const ps = []
+  for (const g of grupos(exs)) {
+    const rotulo = nomeGrupo(g.length)
+    g.forEach((k) => {
+      const a = exs[k].aquec
+      const n = +a?.series || 0
+      for (let w = 1; w <= n; w++)
+        ps.push({
+          ex: k,
+          tipo: 'aquec',
+          n: w,
+          de: n,
+          reps: a.reps || '15',
+          carga: a.carga || 'leve',
+          descanso: segundos(a.descanso || '30 s'),
+          rotulo,
+        })
+    })
+    const max = Math.max(...g.map((k) => Math.max(1, +exs[k].series || 1)))
+    for (let sr = 1; sr <= max; sr++) {
+      const daRodada = g.filter((k) => sr <= Math.max(1, +exs[k].series || 1))
+      daRodada.forEach((k, j) =>
+        ps.push({
+          ex: k,
+          tipo: 'serie',
+          n: sr,
+          de: Math.max(1, +exs[k].series || 1),
+          reps: exs[k].reps,
+          carga: exs[k].carga,
+          // dentro do grupo, só descansa depois do último da rodada
+          descanso:
+            j === daRodada.length - 1
+              ? segundos(exs[daRodada[daRodada.length - 1]].descanso)
+              : 0,
+          rotulo,
+        }),
+      )
+    }
+  }
+  return ps
+}
+
 const relogio = (s) =>
   `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
@@ -55,10 +153,11 @@ function bipe(freq = 880, dur = 0.12) {
 
 export default function Guiado({ aluno, treino, fecha }) {
   const exs = treino.exercicios
-  const [i, setI] = useState(0)
-  const [serie, setSerie] = useState(1)
+  const [passos] = useState(() => montaPassos(exs))
+  const [p, setP] = useState(0)
   const [fase, setFase] = useState('serie') // serie | descanso | fim
   const [fimDescanso, setFimDescanso] = useState(0)
+  const [descansoTotal, setDescansoTotal] = useState(0)
   const [pausado, setPausado] = useState(0) // segundos restantes quando pausou
   const [agora, setAgora] = useState(() => Date.now())
   const [feitas, setFeitas] = useState(0)
@@ -66,11 +165,11 @@ export default function Guiado({ aluno, treino, fecha }) {
   const inicio = useRef(Date.now())
   const ultimoBipe = useRef(-1)
 
-  const ex = exs[i]
-  const total = Math.max(1, +ex?.series || 1)
+  const passo = passos[p]
+  const ex = exs[passo?.ex]
   const restante =
     pausado || Math.max(0, Math.ceil((fimDescanso - agora) / 1000))
-  const descansoTotal = segundos(ex?.descanso)
+  const prepara = fase === 'descanso' && restante <= 10 && restante > 0
 
   // relógio, tela travada e tela acesa
   useEffect(() => {
@@ -88,9 +187,15 @@ export default function Guiado({ aluno, treino, fecha }) {
     }
   }, [])
 
-  // fim do descanso: bipes 3-2-1, vibra e segue
+  // descanso: aviso aos 10 s (prepare-se), bipes 3-2-1, vibra e segue
   useEffect(() => {
     if (fase !== 'descanso' || pausado) return
+    if (restante === 10 && ultimoBipe.current !== 10 && descansoTotal > 12) {
+      ultimoBipe.current = 10
+      bipe(740, 0.18)
+      setTimeout(() => bipe(740, 0.18), 220)
+      navigator.vibrate?.([120, 60, 120])
+    }
     if (restante <= 3 && restante > 0 && ultimoBipe.current !== restante) {
       ultimoBipe.current = restante
       bipe(660)
@@ -102,35 +207,31 @@ export default function Guiado({ aluno, treino, fecha }) {
     }
   }, [restante, fase, pausado]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // próxima série ou próximo exercício
   function avanca() {
     ultimoBipe.current = -1
     setPausado(0)
-    if (serie < total) {
-      setSerie(serie + 1)
-    } else if (i < exs.length - 1) {
-      setI(i + 1)
-      setSerie(1)
-    } else {
-      setFase('fim')
-      return
-    }
+    if (p >= passos.length - 1) return setFase('fim')
+    setP(p + 1)
     setFase('serie')
   }
   function serieFeita() {
-    setFeitas((n) => n + 1)
-    const ultima = serie >= total && i >= exs.length - 1
-    if (ultima) return setFase('fim')
-    const d = descansoTotal
-    if (!d) return avanca()
+    if (passo.tipo === 'serie') setFeitas((n) => n + 1)
+    if (p >= passos.length - 1) return setFase('fim')
+    const d = passo.descanso
+    if (!d) {
+      bipe(520, 0.08)
+      return avanca()
+    }
+    setDescansoTotal(d)
     setFimDescanso(Date.now() + d * 1000)
     setFase('descanso')
     bipe(520, 0.08)
   }
-  const vaiPara = (n) => {
-    if (n < 0 || n >= exs.length) return
-    setI(n)
-    setSerie(1)
+  // pula pro primeiro passo de outro exercício
+  const vaiPara = (k) => {
+    const n = passos.findIndex((x) => x.ex === k)
+    if (n < 0) return
+    setP(n)
     setFase('serie')
     setPausado(0)
   }
@@ -147,8 +248,12 @@ export default function Guiado({ aluno, treino, fecha }) {
       fecha()
   }
 
-  const prox = serie < total ? ex : exs[i + 1]
-  const proxSerie = serie < total ? serie + 1 : 1
+  const prox = passos[p + 1]
+  const tec = TECNICAS[ex?.tecnica || '']
+  // séries do exercício atual (só as de trabalho ou só as de aquecimento)
+  const total = passo?.de || 1
+  const serie = passo?.n || 1
+  const aquec = passo?.tipo === 'aquec'
   const duracao = Math.round((agora - inicio.current) / 1000)
 
   if (!exs.length) return null
@@ -177,10 +282,14 @@ export default function Guiado({ aluno, treino, fecha }) {
               <i
                 key={e.id}
                 className={
-                  k < i || fase === 'fim' ? 'ok' : k === i ? 'agora' : ''
+                  fase === 'fim' || passos.findLastIndex((x) => x.ex === k) < p
+                    ? 'ok'
+                    : k === passo?.ex
+                      ? 'agora'
+                      : ''
                 }
                 style={
-                  k === i && fase !== 'fim'
+                  k === passo?.ex && fase !== 'fim'
                     ? { '--p': (serie - 1) / total }
                     : undefined
                 }
@@ -248,7 +357,9 @@ export default function Guiado({ aluno, treino, fecha }) {
           <div className="gd-gif">
             <Gif fonte={fonteGif(ex)} rotulo={ex.nome} />
             {fase === 'descanso' && (
-              <div className="gd-descanso">
+              <div
+                className={`gd-descanso ${prepara ? 'gd-descanso--prep' : ''}`}
+              >
                 <svg viewBox="0 0 120 120" aria-hidden="true">
                   <circle cx="60" cy="60" r="52" className="gd-anel__fundo" />
                   <circle
@@ -263,8 +374,14 @@ export default function Guiado({ aluno, treino, fecha }) {
                   />
                 </svg>
                 <div className="gd-descanso__txt" aria-live="polite">
-                  <small>Descanso</small>
+                  <small>{prepara ? 'Prepare-se!' : 'Descanso'}</small>
                   <b>{relogio(restante)}</b>
+                  {prepara && prox && (
+                    <em>
+                      {exs[prox.ex].nome}
+                      {prox.tipo === 'aquec' ? ' · aquecimento' : ''}
+                    </em>
+                  )}
                 </div>
               </div>
             )}
@@ -272,12 +389,15 @@ export default function Guiado({ aluno, treino, fecha }) {
 
           <div className="gd-info">
             <span className="gd-ex-n">
-              Exercício {i + 1} de {exs.length}
+              Exercício {passo.ex + 1} de {exs.length}
+              {passo.rotulo && <em className="gd-tag">{passo.rotulo}</em>}
+              {aquec && <em className="gd-tag gd-tag--aq">Aquecimento</em>}
+              {!aquec && ex.tecnica && <em className="gd-tag">{tec[0]}</em>}
             </span>
             <h2>{ex.nome || 'Exercício'}</h2>
             <div
-              className="gd-series"
-              aria-label={`Série ${serie} de ${total}`}
+              className={`gd-series ${aquec ? 'gd-series--aq' : ''}`}
+              aria-label={`${aquec ? 'Aquecimento' : 'Série'} ${serie} de ${total}`}
             >
               {Array.from({ length: total }, (_, k) => (
                 <i
@@ -292,23 +412,34 @@ export default function Guiado({ aluno, treino, fecha }) {
                 />
               ))}
               <span>
-                Série {serie} de {total}
+                {aquec ? 'Aquecimento' : 'Série'} {serie} de {total}
               </span>
             </div>
             <div className="gd-numeros">
               <div>
                 <small>Repetições</small>
-                <b>{ex.reps || '-'}</b>
+                <b>{passo.reps || '-'}</b>
               </div>
               <div>
                 <small>Carga</small>
-                <b>{ex.carga || '-'}</b>
+                <b>{passo.carga || '-'}</b>
               </div>
               <div>
                 <small>Descanso</small>
-                <b>{ex.descanso || '-'}</b>
+                <b>
+                  {passo.descanso
+                    ? relogio(passo.descanso)
+                    : passo.rotulo
+                      ? 'já o próximo'
+                      : '-'}
+                </b>
               </div>
             </div>
+            {!aquec && tec[1] && (
+              <p className="gd-dica gd-dica--tec">
+                <Zap size={16} /> <b>{tec[0]}:</b> {tec[1]}
+              </p>
+            )}
             {ex.obs && (
               <p className="gd-dica">
                 <Lightbulb size={16} /> {ex.obs}
@@ -325,7 +456,8 @@ export default function Guiado({ aluno, treino, fecha }) {
               <>
                 {prox && (
                   <p className="gd-prox">
-                    A seguir: <b>{prox.nome}</b> · série {proxSerie}
+                    A seguir: <b>{exs[prox.ex].nome}</b> ·{' '}
+                    {prox.tipo === 'aquec' ? 'aquecimento' : 'série'} {prox.n}
                   </p>
                 )}
                 <div className="gd-descanso__bts">
@@ -356,12 +488,15 @@ export default function Guiado({ aluno, treino, fecha }) {
               </>
             )}
             <div className="gd-nav">
-              <button onClick={() => vaiPara(i - 1)} disabled={i === 0}>
+              <button
+                onClick={() => vaiPara(passo.ex - 1)}
+                disabled={passo.ex === 0}
+              >
                 <ChevronLeft size={18} /> Anterior
               </button>
               <button
-                onClick={() => vaiPara(i + 1)}
-                disabled={i === exs.length - 1}
+                onClick={() => vaiPara(passo.ex + 1)}
+                disabled={passo.ex === exs.length - 1}
               >
                 Próximo <ChevronRight size={18} />
               </button>

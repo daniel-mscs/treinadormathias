@@ -15,9 +15,11 @@ import {
   Copy,
   FileText,
   Images,
+  LifeBuoy,
   LogOut,
   RefreshCw,
   Settings,
+  SlidersHorizontal,
   Wallet,
   Ruler,
   Salad,
@@ -35,6 +37,7 @@ import Marca from './Marca'
 import Rolagem from './Rolagem'
 import Gif from './Gif'
 import EscolheGif from './EscolheGif'
+import { TECNICAS, grupos, nomeGrupo } from './Guiado'
 import { fonteGif } from './movimentos'
 import {
   MODALIDADES,
@@ -59,6 +62,7 @@ import Caixa from './Caixa'
 import Relatorios from './Relatorios'
 import Portfolio from './Portfolio'
 import Config from './Config'
+import Suporte from './Suporte'
 import Login from './Login'
 import { EditaAntesDepois } from './AntesDepois'
 
@@ -94,6 +98,7 @@ function PainelDentro() {
     ['portfolio', Images, 'Portfólio'],
     ['relatorios', BarChart3, 'Relatórios'],
     ['config', Settings, 'Configurações'],
+    ['suporte', LifeBuoy, 'Suporte'],
   ]
 
   return (
@@ -147,6 +152,7 @@ function PainelDentro() {
         {aba === 'portfolio' && <Portfolio loja={loja} abre={abre} />}
         {aba === 'relatorios' && <Relatorios loja={loja} />}
         {aba === 'config' && <Config />}
+        {aba === 'suporte' && <Suporte />}
         <PoweredNukze className="pt-pnk" />
       </main>
     </div>
@@ -482,6 +488,7 @@ function Campo({ valor, grava, rotulo, ...p }) {
 function EditaTreino({ aluno }) {
   const [sel, setSel] = useState(0)
   const [gifDe, setGifDe] = useState(null)
+  const [aberto, setAberto] = useState(null) // id do exercício com "avançado" aberto
   const t = aluno.treinos[Math.min(sel, aluno.treinos.length - 1)]
   const ti = aluno.treinos.indexOf(t)
   const m = (fn) => mudaAluno(aluno.id, (a) => fn(a.treinos[ti], a))
@@ -560,6 +567,8 @@ function EditaTreino({ aluno }) {
               <span />
             </div>
             {t.exercicios.map((e, i) => {
+              const gr = grupos(t.exercicios).find((g) => g.includes(i))
+              const noGrupo = gr.length > 1
               const me = (k) => (v) =>
                 m((x) => (x.exercicios[i][k] = k === 'series' ? +v || '' : v))
               const troca = (d) =>
@@ -572,73 +581,107 @@ function EditaTreino({ aluno }) {
                   ]
                 })
               return (
-                <div key={e.id} className="pn-ex">
-                  <button
-                    className="pn-ex__gif"
-                    onClick={() => setGifDe(i)}
-                    aria-label={`Trocar o GIF de ${e.nome || 'exercício'}`}
-                    title="Trocar o GIF"
-                  >
-                    <Gif fonte={fonteGif(e)} rotulo={e.nome} />
-                  </button>
-                  <input
-                    aria-label="Exercício"
-                    value={e.nome}
-                    onChange={(ev) => me('nome')(ev.target.value)}
-                    placeholder="Exercício"
-                  />
-                  <input
-                    aria-label="Séries"
-                    value={e.series}
-                    onChange={(ev) => me('series')(ev.target.value)}
-                    inputMode="numeric"
-                  />
-                  <input
-                    aria-label="Repetições"
-                    value={e.reps}
-                    onChange={(ev) => me('reps')(ev.target.value)}
-                  />
-                  <input
-                    aria-label="Carga"
-                    value={e.carga}
-                    onChange={(ev) => me('carga')(ev.target.value)}
-                  />
-                  <input
-                    aria-label="Descanso"
-                    value={e.descanso}
-                    onChange={(ev) => me('descanso')(ev.target.value)}
-                  />
-                  <input
-                    aria-label="Observação"
-                    value={e.obs}
-                    onChange={(ev) => me('obs')(ev.target.value)}
-                    placeholder="Dica de execução"
-                  />
-                  <span className="pn-ex__acoes">
+                <div
+                  key={e.id}
+                  className={`pn-ex-bloco ${noGrupo ? 'pn-ex-bloco--grupo' : ''} ${noGrupo && gr[0] === i ? 'pn-ex-bloco--ini' : ''} ${noGrupo && gr[gr.length - 1] === i ? 'pn-ex-bloco--fim' : ''}`}
+                >
+                  {noGrupo && gr[0] === i && (
+                    <span className="pn-grupo">{nomeGrupo(gr.length)}</span>
+                  )}
+                  <div className="pn-ex">
                     <button
-                      className="pn-icone"
-                      onClick={() => troca(-1)}
-                      aria-label="Subir"
-                      disabled={i === 0}
+                      className="pn-ex__gif"
+                      onClick={() => setGifDe(i)}
+                      aria-label={`Trocar o GIF de ${e.nome || 'exercício'}`}
+                      title="Trocar o GIF"
                     >
-                      <ArrowUp size={15} />
+                      <Gif fonte={fonteGif(e)} rotulo={e.nome} />
                     </button>
-                    <button
-                      className="pn-icone"
-                      onClick={() => troca(1)}
-                      aria-label="Descer"
-                      disabled={i === t.exercicios.length - 1}
-                    >
-                      <ArrowDown size={15} />
-                    </button>
-                    <button
-                      className="pn-icone"
-                      onClick={() => m((x) => x.exercicios.splice(i, 1))}
-                      aria-label="Apagar exercício"
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </span>
+                    <input
+                      aria-label="Exercício"
+                      value={e.nome}
+                      onChange={(ev) => me('nome')(ev.target.value)}
+                      placeholder="Exercício"
+                    />
+                    <input
+                      aria-label="Séries"
+                      value={e.series}
+                      onChange={(ev) => me('series')(ev.target.value)}
+                      inputMode="numeric"
+                    />
+                    <input
+                      aria-label="Repetições"
+                      value={e.reps}
+                      onChange={(ev) => me('reps')(ev.target.value)}
+                    />
+                    <input
+                      aria-label="Carga"
+                      value={e.carga}
+                      onChange={(ev) => me('carga')(ev.target.value)}
+                    />
+                    <input
+                      aria-label="Descanso"
+                      value={e.descanso}
+                      onChange={(ev) => me('descanso')(ev.target.value)}
+                    />
+                    <input
+                      aria-label="Observação"
+                      value={e.obs}
+                      onChange={(ev) => me('obs')(ev.target.value)}
+                      placeholder="Dica de execução"
+                    />
+                    <span className="pn-ex__acoes">
+                      <button
+                        className={`pn-icone ${aberto === e.id ? 'on' : ''} ${e.tecnica || e.junta || +e.aquec?.series ? 'tem' : ''}`}
+                        onClick={() => setAberto(aberto === e.id ? null : e.id)}
+                        aria-label="Opções avançadas"
+                        title="Técnica, bi-set e aquecimento"
+                      >
+                        <SlidersHorizontal size={15} />
+                      </button>
+                      <button
+                        className="pn-icone"
+                        onClick={() => troca(-1)}
+                        aria-label="Subir"
+                        disabled={i === 0}
+                      >
+                        <ArrowUp size={15} />
+                      </button>
+                      <button
+                        className="pn-icone"
+                        onClick={() => troca(1)}
+                        aria-label="Descer"
+                        disabled={i === t.exercicios.length - 1}
+                      >
+                        <ArrowDown size={15} />
+                      </button>
+                      <button
+                        className="pn-icone"
+                        onClick={() => m((x) => x.exercicios.splice(i, 1))}
+                        aria-label="Apagar exercício"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </span>
+                  </div>
+                  {(e.tecnica || +e.aquec?.series > 0) && aberto !== e.id && (
+                    <div className="pn-ex__tags">
+                      {+e.aquec?.series > 0 && (
+                        <em className="aq">
+                          {e.aquec.series}x aquecimento · {e.aquec.reps || 15}{' '}
+                          reps
+                        </em>
+                      )}
+                      {e.tecnica && <em>{TECNICAS[e.tecnica]?.[0]}</em>}
+                    </div>
+                  )}
+                  {aberto === e.id && (
+                    <Avancado
+                      e={e}
+                      ultimo={i === t.exercicios.length - 1}
+                      grava={(fn) => m((x) => fn(x.exercicios[i]))}
+                    />
+                  )}
                 </div>
               )
             })}
@@ -671,6 +714,85 @@ function EditaTreino({ aluno }) {
         </>
       )}
     </section>
+  )
+}
+
+// opções avançadas de um exercício: técnica, ligar com o próximo
+// (bi-set, tri-set, circuito) e séries de aquecimento
+function Avancado({ e, ultimo, grava }) {
+  const aq = e.aquec || {
+    series: 0,
+    reps: '15',
+    carga: 'leve',
+    descanso: '30 s',
+  }
+  const setAq = (k) => (ev) =>
+    grava((x) => (x.aquec = { ...aq, [k]: ev.target.value }))
+  return (
+    <div className="pn-avanc">
+      <label>
+        Técnica
+        <select
+          value={e.tecnica || ''}
+          onChange={(ev) => grava((x) => (x.tecnica = ev.target.value))}
+        >
+          {Object.entries(TECNICAS).map(([k, [n]]) => (
+            <option key={k} value={k}>
+              {n}
+            </option>
+          ))}
+        </select>
+        {e.tecnica && <small>{TECNICAS[e.tecnica][1]}</small>}
+      </label>
+      <label className="ad-opcao pn-avanc__junta">
+        <input
+          type="checkbox"
+          disabled={ultimo}
+          checked={!!e.junta && !ultimo}
+          onChange={(ev) => grava((x) => (x.junta = ev.target.checked))}
+        />
+        <span>
+          <b>Junto com o próximo</b>
+          <small>
+            Sem descanso entre eles: 2 exercícios viram bi-set, 3 tri-set, 4 ou
+            mais circuito. O descanso é o do último.
+          </small>
+        </span>
+      </label>
+      <fieldset className="pn-avanc__aq">
+        <legend>Séries de aquecimento</legend>
+        <label>
+          Séries
+          <select value={aq.series || 0} onChange={setAq('series')}>
+            {[0, 1, 2, 3, 4].map((n) => (
+              <option key={n} value={n}>
+                {n === 0 ? 'Nenhuma' : n}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Reps
+          <input value={aq.reps} onChange={setAq('reps')} placeholder="15" />
+        </label>
+        <label>
+          Carga
+          <input
+            value={aq.carga}
+            onChange={setAq('carga')}
+            placeholder="50% ou leve"
+          />
+        </label>
+        <label>
+          Descanso
+          <input
+            value={aq.descanso}
+            onChange={setAq('descanso')}
+            placeholder="30 s"
+          />
+        </label>
+      </fieldset>
+    </div>
   )
 }
 
