@@ -98,3 +98,11 @@ Faltam do lote 2: agachamento livre com barra (os GIFs enviados eram avanço com
 
 Lote 3 (04/12/2026): remada, desenvolvimento e elevacao trocaram o ator pelo boneco; novos remadaUni (serrote), barrafixa, triceps (pulley), abdominal (boneco feminino) e prancha (imagem parada).
 Ainda com o ator: agachamento, supino, puxada, pelvica. Faltam: flexao, flexora, panturrilha, cardio. Supino, flexão, puxada, flexora, pélvica e panturrilha chegaram em .webp parado: pedir de novo como .gif.
+
+## Decisão (04/12/2026): só o boneco da Gym visual, sem ator
+
+O Daniel decidiu: não usa mais o ator gerado por IA nos exercícios. PROMPTS-FLOW.md e o modelo das 4 imagens ficam só como histórico.
+- supino, puxada, pelvica, flexao, flexora, panturrilha: por enquanto imagem parada do boneco (veio .webp). Trocar quando chegar o .gif.
+- agachamento: saiu o vídeo do ator; até chegar o .gif do agachamento livre com barra, o app mostra o boneco desenhado.
+- cardio: não tem no pacote, fica o boneco desenhado.
+- A abertura do site (public/terra, terra com rolagem) e o vídeo do celular (public/app-video.mp4) ainda mostram o ator. Regravar o vídeo do celular quando os GIFs estiverem completos.
