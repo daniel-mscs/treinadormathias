@@ -114,6 +114,7 @@ const DIETA = {
   agua: 2,
   obs: '',
   refeicoes: [],
+  mostrar: false, // aba Dieta na área do aluno (o personal liga por aluno)
 }
 
 // aluno do banco (linha + medidas, registros e fotos) pro formato do app

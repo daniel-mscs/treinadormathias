@@ -97,8 +97,8 @@ export default function CelularApp() {
                 <video
                   ref={vid}
                   className={`cel__video ${video ? 'on' : ''}`}
-                  src="/app-video.mp4"
-                  poster="/app-video.webp"
+                  src="/app-video.mp4?v=2"
+                  poster="/app-video.webp?v=2"
                   muted
                   loop
                   playsInline

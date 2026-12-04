@@ -899,6 +899,20 @@ function EditaDieta({ aluno }) {
     m((x) => (x[k] = v === '' ? '' : +v.replace(',', '.') || 0))
   return (
     <>
+      <label className="ad-opcao pn-caixa pn-mostra-dieta">
+        <input
+          type="checkbox"
+          checked={!!d.mostrar}
+          onChange={(ev) => m((x) => (x.mostrar = ev.target.checked))}
+        />
+        <span>
+          <b>Mostrar a aba Dieta pro aluno</b>
+          <small>
+            Desligado, o aluno não vê a dieta no app. Prescrever dieta é do
+            nutricionista: ligue só pra mostrar um plano feito por ele.
+          </small>
+        </span>
+      </label>
       <section className="pn-caixa">
         <h2>Metas do dia</h2>
         <div className="pn-form pn-form--linha">
@@ -1237,6 +1251,18 @@ function EditaDados({ aluno, volta }) {
             onChange={(e) => m('ativo')(e.target.checked)}
           />
           Aluno ativo
+        </label>
+        <label className="pn-troca">
+          <input
+            type="checkbox"
+            checked={!!aluno.dieta?.mostrar}
+            onChange={(e) =>
+              mudaAluno(aluno.id, (a) => {
+                a.dieta = { ...(a.dieta || {}), mostrar: e.target.checked }
+              })
+            }
+          />
+          Mostrar a aba Dieta pro aluno
         </label>
       </div>
       <label className="pn-form">
