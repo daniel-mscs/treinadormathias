@@ -291,6 +291,14 @@ Conferir na 4: braços esticados em cima da cabeça, costas no encosto.
 
 Aqui a ordem é invertida: editando, a IA não desce a plataforma e a perna quase não dobra. Então a **imagem 1 é a perna dobrada** (gerada da referência do ator) e as edições vão esticando. Manda com os nomes de sempre (1 a 4), que eu inverto na montagem.
 
+Se mesmo assim o joelho sair esticado, usa **duas referências** na imagem 1: o ator e o manequim de pose `referencias/legpress-pose-baixo.png` (desenho cinza na posição certa). Acrescenta no começo do prompt da imagem 1:
+
+```
+Use the first reference image for the man (face, body, outfit). Use the second reference image ONLY for the body pose and the machine angle: copy exactly the bent legs, the knee angle and the position of the feet on the platform. Ignore its flat gray colors and drawing style; the result is a real photo.
+```
+
+Pra imagem 4, se a edição não esticar, o mesmo com `referencias/legpress-pose-cima.png`.
+
 Imagem 1 (perna dobrada, fim da descida), com a imagem do ator como referência:
 
 ```
