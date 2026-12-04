@@ -553,9 +553,16 @@ export function EditaAntesDepois({ aluno }) {
   const sugestao = par
     ? sugereLegenda(aluno, par.antes.data, par.depois.data)
     : ''
+  // grava também qual é o antes e o depois: o site (mz_resultados) só mostra
+  // o par se os dois estiverem marcados, e o padrão (primeira e última foto)
+  // só existia aqui no app
   const grava = (k, v) =>
     mudaAluno(aluno.id, (a) => {
       a.ad = { ...(a.ad || {}), [k]: v }
+      if (par) {
+        a.ad.antes = par.antes.id
+        a.ad.depois = par.depois.id
+      }
     })
   return (
     <>
