@@ -151,9 +151,10 @@ function PainelDentro() {
     <div className="pn">
       <Rolagem />
       <aside className="pn-lado">
-        <button className="pt-marca" onClick={() => vai('/')}>
+        {/* só a marca: o site abre pelo "Ver o site" (sem volta acidental) */}
+        <span className="pt-marca">
           <Marca />
-        </button>
+        </span>
         <small className="pn-lado__papel">Painel do personal</small>
         <nav>
           {MENU.map(([k, I, t, n]) => (
