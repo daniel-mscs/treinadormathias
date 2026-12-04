@@ -494,8 +494,10 @@ function QueroSer({ onFecha }) {
     modalidade: MODALIDADES[0],
     horario: 'Manhã',
     obs: '',
+    outro: '', // objetivo escrito pela pessoa quando escolhe "Outro"
   })
   const [feito, setFeito] = useState(false)
+  const objetivo = f.objetivo === 'Outro' ? f.outro.trim() : f.objetivo
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
 
   useEffect(() => {
@@ -510,13 +512,20 @@ function QueroSer({ onFecha }) {
 
   function envia(e) {
     e.preventDefault()
+    const { outro, ...pedido } = f
     muda((s) =>
-      s.pedidos.unshift({ id: uid(), data: hoje(), status: 'novo', ...f }),
+      s.pedidos.unshift({
+        id: uid(),
+        data: hoje(),
+        status: 'novo',
+        ...pedido,
+        objetivo,
+      }),
     )
     setFeito(true)
   }
   const msg = encodeURIComponent(
-    `Oi Mathias! Quero ser aluno.\nNome: ${f.nome}\nObjetivo: ${f.objetivo}\nModalidade: ${f.modalidade}\nMelhor horário: ${f.horario}` +
+    `Oi Mathias! Quero ser aluno.\nNome: ${f.nome}\nObjetivo: ${objetivo}\nModalidade: ${f.modalidade}\nMelhor horário: ${f.horario}` +
       (f.obs ? `\n${f.obs}` : ''),
   )
 
@@ -592,7 +601,7 @@ function QueroSer({ onFecha }) {
             </label>
             <span className="pt-rotulo">Objetivo</span>
             <div className="pt-chips">
-              {OBJETIVOS.map((o) => (
+              {[...OBJETIVOS, 'Outro'].map((o) => (
                 <button
                   type="button"
                   key={o}
@@ -603,6 +612,20 @@ function QueroSer({ onFecha }) {
                 </button>
               ))}
             </div>
+            {f.objetivo === 'Outro' && (
+              <label>
+                Qual é o seu objetivo?
+                <input
+                  required
+                  autoFocus
+                  value={f.outro}
+                  onChange={set('outro')}
+                  placeholder="Ex.: voltar a treinar depois de uma lesão"
+                  maxLength={80}
+                  pattern=".*\S.*"
+                />
+              </label>
+            )}
             <span className="pt-rotulo">Como quer treinar</span>
             <div className="pt-chips">
               {MODALIDADES.map((o) => (
