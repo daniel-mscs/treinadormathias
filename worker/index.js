@@ -200,8 +200,19 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url)
     if (!url.pathname.startsWith('/api/foto')) return env.ASSETS.fetch(req)
-    if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.FOTOS)
-      return resposta('Fotos não configuradas.', 503)
+    // aceita também os nomes com VITE_ (os mesmos do build)
+    env = {
+      ...env,
+      SUPABASE_URL: env.SUPABASE_URL || env.VITE_SUPABASE_URL,
+      SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY,
+    }
+    const falta = [
+      !env.SUPABASE_URL && 'SUPABASE_URL',
+      !env.SUPABASE_ANON_KEY && 'SUPABASE_ANON_KEY',
+      !env.FOTOS && 'R2 (FOTOS)',
+    ].filter(Boolean)
+    if (falta.length)
+      return resposta('Fotos não configuradas. Falta: ' + falta.join(', '), 503)
     try {
       const resto = url.pathname.slice('/api/foto'.length).replace(/^\//, '')
       if (req.method === 'POST' && !resto) return await envia(req, env, url)
