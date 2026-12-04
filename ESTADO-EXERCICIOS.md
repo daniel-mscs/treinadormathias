@@ -63,7 +63,7 @@ Os dois scripts geram `public/ex/<chave>.mp4` (540x540, ~300 KB) e `public/ex/<c
 | Agachamento livre  | `agachamento` | pronto                                                                                                                                   |
 | Remada curvada     | `remada`      | pronto (refeita nas 4 imagens em 04/12)                                                                                                  |
 | Elevação lateral   | `elevacao`    | pronto (só a última subida)                                                                                                              |
-| Supino reto        | `supino`      | **no app, mas ruim**. Já chegaram a 1 (braço esticado) e a 4 (barra no peito) em 04/12; faltam a 2 e a 3. Com só 2 a transição fica com a barra dupla. |
+| Supino reto        | `supino`      | pronto com 2 imagens (braço esticado e barra no peito; o Flow não gerou o meio). `PARA=0.7 FUNDE=0.15`, transição curta pra não mostrar barra dupla. |
 | Elevação pélvica   | `pelvica`     | pronto (4 imagens, 04/12)                                                                                                                |
 
 Faltam (prompts das 4 imagens prontos no `PROMPTS-FLOW.md`, seções 3 e 4):
@@ -72,3 +72,5 @@ Faltam (prompts das 4 imagens prontos no `PROMPTS-FLOW.md`, seções 3 e 4):
 - **Variações:** desenvolvimentoBarra, desenvolvimentoMaquina, supinoHalter, supinoInclinado, supinoMaquina, crucifixo, voador, agachamentoSmith, hack, bulgaro, terraSumo, stiffHalter, mesaFlexora, pelvicaMaquina, remadaBaixa, remadaMaquina, puxadaTriangulo, elevacaoFrontal, elevacaoPolia, roscaMartelo, roscaPolia, roscaHalter, tricepsCorda, tricepsFrances, tricepsTesta, panturrilhaSentado, aducao.
 
 Prancha e esteira são uma imagem só (`prancha-1.png`, `cardio-1.png`): o `quadros.sh` faz o vídeo parado.
+
+Quando o Flow não consegue gerar o meio do movimento (só começo e fim), dá pra fazer com 2 imagens e transição curta: `PARA=0.7 FUNDE=0.15 bash scripts/quadros.sh pasta chave`. Com a transição normal (0.3) aparecem as duas posições sobrepostas. Interpolação de movimento do ffmpeg (`minterpolate`) foi testada e também sai com fantasma.

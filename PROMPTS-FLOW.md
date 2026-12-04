@@ -20,7 +20,7 @@ No vídeo (Frames to Video) o Flow errava o movimento: parava no meio (elevaçã
 | Agachamento livre | `agachamento` | pronto |
 | Remada curvada | `remada` | pronto (refeita nas 4 imagens) |
 | Elevação lateral | `elevacao` | pronto (só a última subida) |
-| Supino reto | `supino` | refazer nas 4 imagens. Já tenho a 1 e a 4 (04/12); faltam a 2 e a 3 |
+| Supino reto | `supino` | pronto com 2 imagens (começo e fim, transição curta) |
 | Elevação pélvica | `pelvica` | pronto (4 imagens) |
 
 Terra, agachamento e elevação vieram de vídeo e podem ficar. Se um dia quiser refazer, os prompts das 4 imagens deles também estão abaixo.
