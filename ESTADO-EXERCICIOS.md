@@ -76,3 +76,5 @@ Faltam (prompts das 4 imagens prontos no `PROMPTS-FLOW.md`, seções 3 e 4):
 Prancha e esteira são uma imagem só (`prancha-1.png`, `cardio-1.png`): o `quadros.sh` faz o vídeo parado.
 
 Quando o Flow não consegue gerar o meio do movimento (só começo e fim), dá pra fazer com 2 imagens e transição curta: `PARA=0.7 FUNDE=0.15 bash scripts/quadros.sh pasta chave`. Com a transição normal (0.3) aparecem as duas posições sobrepostas. Interpolação de movimento do ffmpeg (`minterpolate`) foi testada e também sai com fantasma.
+
+Cache: o endereço de cada vídeo leva uma versão tirada do conteúdo do arquivo (`/ex/supino.mp4?v=...`, plugin `ex-versoes` no `vite.config.js`). Substituiu o mp4/webp e fez build, o aluno já vê o novo. Antes disso o vídeo trocado só aparecia depois de 24 h, e a capa nunca (o service worker guardava).
