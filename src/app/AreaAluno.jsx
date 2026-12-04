@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  ArrowLeft,
   BellRing,
   CalendarPlus,
   Camera,
@@ -28,9 +29,11 @@ import {
   hoje,
   lembra,
   mudaAluno,
+  saiDoVistoPainel,
   uid,
   useLoja,
   vai,
+  vistoDoPainel,
 } from './dados'
 import { Evolucao, Grafico, MEDIDAS, NovaMedida, ResumoCorpo } from './Comum'
 import Pulsa from './Pulsa'
@@ -60,10 +63,12 @@ export default function AreaAluno({ id }) {
   const aluno = loja.alunos.find((a) => a.id === id)
   const [aba, setAba] = useState('treino')
   const [buscando, setBuscando] = useState(modoOnline && !aluno)
+  // o personal abriu pelo "Ver como aluno" do painel
+  const doPainel = vistoDoPainel(aluno?.id)
   // o app instalado abre direto na área do último aluno que entrou
   useEffect(() => {
-    if (aluno) lembra(aluno.id)
-  }, [aluno])
+    if (aluno && !doPainel) lembra(aluno.id)
+  }, [aluno, doPainel])
   // online: ao abrir de novo (ou pelo app), busca pelo código salvo
   useEffect(() => {
     if (!modoOnline || aluno) return setBuscando(false)
@@ -96,19 +101,33 @@ export default function AreaAluno({ id }) {
         <button className="pt-marca" onClick={() => vai('/')}>
           <Marca />
         </button>
-        <div className="pa-topo__bts">
-          <InstalaApp />
-          <button
-            className="pa-sair"
-            onClick={() => {
-              esquece()
-              esqueceCodigo()
-              vai('/alunos')
-            }}
-          >
-            <LogOut size={16} /> Sair
-          </button>
-        </div>
+        {doPainel ? (
+          <div className="pa-topo__bts">
+            <button
+              className="pa-sair"
+              onClick={() => {
+                saiDoVistoPainel()
+                vai('/painel')
+              }}
+            >
+              <ArrowLeft size={16} /> Voltar ao painel
+            </button>
+          </div>
+        ) : (
+          <div className="pa-topo__bts">
+            <InstalaApp />
+            <button
+              className="pa-sair"
+              onClick={() => {
+                esquece()
+                esqueceCodigo()
+                vai('/alunos')
+              }}
+            >
+              <LogOut size={16} /> Sair
+            </button>
+          </div>
+        )}
       </header>
       <main className="pa-meio">
         <h1 className="pa-ola">

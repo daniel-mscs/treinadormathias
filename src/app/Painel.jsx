@@ -66,6 +66,7 @@ import {
   novoAluno,
   uid,
   useLoja,
+  marcaVistoDoPainel,
   vai,
 } from './dados'
 import { Evolucao, NovaMedida, ResumoCorpo, ultimo } from './Comum'
@@ -474,7 +475,10 @@ function Aluno({ aluno, volta }) {
         <div className="pn-cab__bts">
           <button
             className="pn-bt pn-bt--linha"
-            onClick={() => vai('/aluno/' + aluno.id)}
+            onClick={() => {
+              marcaVistoDoPainel(aluno.id)
+              vai('/aluno/' + aluno.id)
+            }}
           >
             Ver como aluno
           </button>

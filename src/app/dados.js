@@ -778,6 +778,31 @@ export const vai = (r) => (location.hash = r)
 
 // aluno que entrou por último neste aparelho (o app instalado abre nele)
 const CHAVE_ALUNO = 'mz-aluno'
+// "Ver como aluno" no painel: marca na aba do navegador que o personal está
+// olhando a área desse aluno (mostra "Voltar ao painel" e não vira login dele)
+const CHAVE_PAINEL = 'mz-visto-do-painel'
+export function marcaVistoDoPainel(id) {
+  try {
+    sessionStorage.setItem(CHAVE_PAINEL, id)
+  } catch {
+    /* modo privado */
+  }
+}
+export function vistoDoPainel(id) {
+  try {
+    return !!id && sessionStorage.getItem(CHAVE_PAINEL) === id
+  } catch {
+    return false
+  }
+}
+export function saiDoVistoPainel() {
+  try {
+    sessionStorage.removeItem(CHAVE_PAINEL)
+  } catch {
+    /* modo privado */
+  }
+}
+
 export function lembra(id) {
   try {
     localStorage.setItem(CHAVE_ALUNO, id)
