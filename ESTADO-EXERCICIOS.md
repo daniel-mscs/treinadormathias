@@ -106,3 +106,7 @@ O Daniel decidiu: não usa mais o ator gerado por IA nos exercícios. PROMPTS-FL
 - agachamento: saiu o vídeo do ator; até chegar o .gif do agachamento livre com barra, o app mostra o boneco desenhado.
 - cardio: não tem no pacote, fica o boneco desenhado.
 - A abertura do site (public/terra, terra com rolagem) e o vídeo do celular (public/app-video.mp4) ainda mostram o ator. Regravar o vídeo do celular quando os GIFs estiverem completos.
+
+Pacote completo (04/12/2026): o Daniel mandou o .rar com todos os GIFs (481 arquivos, pastas por grupo muscular). Não fica no repo (318 MB); está com ele.
+Entraram animados: supino (Supino barra), puxada (Puxada alta tradicional), pelvica (Elevação pélvica, masculino no chão com anilha), flexora (Cadeira flexora), panturrilha (Panturrilha em pé máquina), agachamento (Agachamento frontal 02: o pacote não tem agachamento livre com barra nas costas), flexao (plyometric-push-ups, quadros 0 e 6 = flexão comum).
+Todos os 24 exercícios estão com o boneco. Só cardio fica com o boneco desenhado do app.
