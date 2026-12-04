@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Camera,
   EyeOff,
@@ -18,6 +18,7 @@ import {
   uid,
 } from './dados'
 import {
+  AjusteCorte,
   Comparador,
   Foto,
   parDoAluno,
@@ -104,6 +105,8 @@ export default function Portfolio({ loja, abre }) {
                   antes={<Foto f={par.antes} />}
                   depois={<Foto f={par.depois} />}
                   semRosto={ad.semRosto}
+                  corteAntes={ad.corteAntes}
+                  corteDepois={ad.corteDepois}
                 />
               ) : (
                 <span className="pf__uma">
@@ -133,6 +136,13 @@ export default function Portfolio({ loja, abre }) {
                     />
                     <EyeOff size={15} /> Esconder rosto
                   </label>
+                  {ad.semRosto && (
+                    <AjusteCorte
+                      antes={ad.corteAntes}
+                      depois={ad.corteDepois}
+                      muda={grava}
+                    />
+                  )}
                   <label className="ad-opcao">
                     <input
                       type="checkbox"
@@ -161,6 +171,33 @@ async function preparaFoto(arquivo, data) {
   return { chave: r.chave, data }
 }
 
+// prévia do corte com as fotos escolhidas (antes de enviar)
+function PreviaCorte({ f, setF }) {
+  const [urls, setUrls] = useState(null)
+  useEffect(() => {
+    const u = [URL.createObjectURL(f.antes), URL.createObjectURL(f.depois)]
+    setUrls(u)
+    return () => u.forEach((x) => URL.revokeObjectURL(x))
+  }, [f.antes, f.depois])
+  if (!urls) return null
+  return (
+    <div className="pf-previa">
+      <Comparador
+        antes={<img src={urls[0]} alt="" draggable="false" />}
+        depois={<img src={urls[1]} alt="" draggable="false" />}
+        semRosto
+        corteAntes={f.corteAntes}
+        corteDepois={f.corteDepois}
+      />
+      <AjusteCorte
+        antes={f.corteAntes}
+        depois={f.corteDepois}
+        muda={(k, v) => setF((x) => ({ ...x, [k]: v }))}
+      />
+    </div>
+  )
+}
+
 function NovoProprio({ loja, fecha }) {
   const [f, setF] = useState({
     antes: null,
@@ -170,6 +207,8 @@ function NovoProprio({ loja, fecha }) {
     objetivo: objetivosDe(loja.config)[0],
     legenda: '',
     semRosto: false,
+    corteAntes: 100,
+    corteDepois: 100,
     autorizado: false,
   })
   const [indo, setIndo] = useState(false)
@@ -197,6 +236,8 @@ function NovoProprio({ loja, fecha }) {
             objetivo: f.objetivo,
             legenda: f.legenda.trim(),
             semRosto: f.semRosto,
+            corteAntes: f.corteAntes,
+            corteDepois: f.corteDepois,
             autorizado: f.autorizado,
             publicar: false,
           },
@@ -273,6 +314,7 @@ function NovoProprio({ loja, fecha }) {
         />
         <EyeOff size={15} /> Esconder o rosto
       </label>
+      {f.semRosto && f.antes && f.depois && <PreviaCorte f={f} setF={setF} />}
       <label className="ad-opcao">
         <input
           type="checkbox"
@@ -327,6 +369,8 @@ function Proprios({ loja }) {
               antes={<Foto f={x.antes} />}
               depois={<Foto f={x.depois} />}
               semRosto={x.semRosto}
+              corteAntes={x.corteAntes}
+              corteDepois={x.corteDepois}
             />
             <label className="pn-form">
               <input
@@ -349,6 +393,13 @@ function Proprios({ loja }) {
                 />
                 <EyeOff size={15} /> Esconder rosto
               </label>
+              {x.semRosto && (
+                <AjusteCorte
+                  antes={x.corteAntes}
+                  depois={x.corteDepois}
+                  muda={(k, v) => grava(x.id, (y) => (y[k] = v))}
+                />
+              )}
               <label className="ad-opcao">
                 <input
                   type="checkbox"

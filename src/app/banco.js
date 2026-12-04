@@ -185,6 +185,8 @@ export const dePortfolio = (r) => ({
   objetivo: r.objetivo,
   legenda: r.legenda,
   semRosto: r.sem_rosto,
+  corteAntes: r.corte_antes ?? 100,
+  corteDepois: r.corte_depois ?? 100,
   autorizado: r.autorizado,
   publicar: r.publicar,
 })
@@ -197,6 +199,13 @@ const praPortfolio = (x, i) => ({
   objetivo: x.objetivo || '',
   legenda: x.legenda || '',
   sem_rosto: !!x.semRosto,
+  // só manda o corte quando foi mexido (funciona antes do SQL 04 rodar)
+  ...(x.corteAntes != null && x.corteAntes !== 100
+    ? { corte_antes: x.corteAntes }
+    : {}),
+  ...(x.corteDepois != null && x.corteDepois !== 100
+    ? { corte_depois: x.corteDepois }
+    : {}),
   autorizado: !!x.autorizado,
   publicar: !!(x.publicar && x.autorizado),
   ordem: i,
