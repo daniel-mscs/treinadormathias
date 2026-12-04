@@ -68,9 +68,11 @@ Os dois scripts geram `public/ex/<chave>.mp4` (540x540, ~300 KB) e `public/ex/<c
 | Puxada frente      | `puxada`      | pronto (4 imagens, 04/12)                                                                                                                |
 | Desenvolvimento    | `desenvolvimento` | pronto (4 imagens, 04/12)                                                                                                            |
 
+**Leg press (`legpress`): deixado pra depois (04/12).** O Flow sempre gera a perna esticada: nem a edição, nem a ordem invertida, nem o manequim de pose (`referencias/legpress-pose-*.png`) funcionaram, e com o manequim o fundo mudou. Ideias pra quando voltar: tentar no ChatGPT com o ator + manequim, ou trocar pelo leg press horizontal (sentado), que a IA pode conhecer melhor. Até lá o app mostra o boneco animado.
+
 Faltam (prompts das 4 imagens prontos no `PROMPTS-FLOW.md`, seções 3 e 4):
 
-- **Base:** legpress, stiff, afundo, rosca, triceps, goblet, extensora, flexora, abducao, panturrilha, flexao, abdominal, remadaUni, barrafixa, prancha (imagem parada), cardio (imagem parada).
+- **Base:** stiff, afundo, rosca, triceps, goblet, extensora, flexora, abducao, panturrilha, flexao, abdominal, remadaUni, barrafixa, prancha (imagem parada), cardio (imagem parada).
 - **Variações:** desenvolvimentoBarra, desenvolvimentoMaquina, supinoHalter, supinoInclinado, supinoMaquina, crucifixo, voador, agachamentoSmith, hack, bulgaro, terraSumo, stiffHalter, mesaFlexora, pelvicaMaquina, remadaBaixa, remadaMaquina, puxadaTriangulo, elevacaoFrontal, elevacaoPolia, roscaMartelo, roscaPolia, roscaHalter, tricepsCorda, tricepsFrances, tricepsTesta, panturrilhaSentado, aducao.
 
 Prancha e esteira são uma imagem só (`prancha-1.png`, `cardio-1.png`): o `quadros.sh` faz o vídeo parado.
