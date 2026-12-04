@@ -438,6 +438,17 @@ async function cabecalhoEquipe() {
   return t ? { Authorization: 'Bearer ' + t } : {}
 }
 
+// explica por que o envio falhou (com o código do servidor, pro suporte)
+async function motivo(r) {
+  const t = (await r.text().catch(() => '')).trim()
+  // resposta em HTML = o worker das fotos não está no ar
+  const texto =
+    !t || t.startsWith('<')
+      ? 'O envio de fotos ainda não está ativo no servidor.'
+      : t
+  return `Não deu pra enviar a foto: ${texto} (erro ${r.status})`
+}
+
 // sobe a foto (jpeg) e devolve {id, data, chave, de}
 export async function enviaFoto({ codigo, alunoId, data, blob }) {
   const q = new URLSearchParams({ data })
@@ -451,7 +462,7 @@ export async function enviaFoto({ codigo, alunoId, data, blob }) {
     },
     body: blob,
   })
-  if (!r.ok) throw new Error((await r.text()) || 'Não deu pra enviar a foto.')
+  if (!r.ok) throw new Error(await motivo(r))
   return r.json()
 }
 
@@ -462,7 +473,7 @@ export async function enviaArquivo(blob, data) {
     headers: { 'Content-Type': 'image/jpeg', ...(await cabecalhoEquipe()) },
     body: blob,
   })
-  if (!r.ok) throw new Error('Não deu pra enviar a foto.')
+  if (!r.ok) throw new Error(await motivo(r))
   return r.json()
 }
 export async function apagaArquivo(chave) {
