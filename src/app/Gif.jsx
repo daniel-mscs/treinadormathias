@@ -4,6 +4,7 @@ import {
   CHAO,
   MEDIDAS as M,
   MOVIMENTOS,
+  VIDEOS,
   ehVideo,
   nomeFonte,
   temVideo,
@@ -14,9 +15,14 @@ import {
 export default function Gif({ fonte, className = '', rotulo = '' }) {
   const cls = `gif ${className}`
   if (!fonte) return <span className={cls} />
-  // vídeo que saiu da biblioteca (ex.: agachamento): mostra o boneco desenhado
+  // movimento sem vídeo (nome que não bate com nenhum, ou vídeo que saiu da
+  // biblioteca): mostra o manequim coringa (public/ex/generico)
   if (ehVideo(fonte) && !temVideo(fonte.slice(6)))
-    return <Figura chave={fonte.slice(6)} className={cls} rotulo={rotulo} />
+    return VERSAO.generico ? (
+      <Gif fonte="video:generico" className={className} rotulo={rotulo} />
+    ) : (
+      <Figura chave={fonte.slice(6)} className={cls} rotulo={rotulo} />
+    )
   if (ehVideo(fonte)) {
     // vídeo real do exercício (loop quadrado, sem som)
     const k = fonte.slice(6)
@@ -41,6 +47,13 @@ export default function Gif({ fonte, className = '', rotulo = '' }) {
         <img src={fonte} alt={rotulo} loading="lazy" />
       </span>
     )
+  // chave antiga de movimento (ex.: "cardio" sem "video:"): usa o vídeo dele
+  if (VIDEOS.includes(fonte))
+    return (
+      <Gif fonte={'video:' + fonte} className={className} rotulo={rotulo} />
+    )
+  if (VERSAO.generico)
+    return <Gif fonte="video:generico" className={className} rotulo={rotulo} />
   return <Figura chave={fonte} className={cls} rotulo={rotulo} />
 }
 

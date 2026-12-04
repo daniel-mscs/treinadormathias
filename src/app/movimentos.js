@@ -375,7 +375,7 @@ export const MOVIMENTOS = {
     },
   },
   generico: {
-    nome: 'Movimento genérico',
+    nome: 'Manequim (sem vídeo)',
     A: { ...em_pe, ua: 10, fa: 30 },
     B: { ...em_pe, th: 18, sh: -10, t: 170, ua: 40, fa: 120 },
   },
@@ -415,7 +415,8 @@ export const VIDEO_TERRA = 'video:terra'
 export const ehVideo = (f) => String(f || '').startsWith('video:')
 // exercícios do catálogo (menos usados), por chave: x/<nome>
 const DO_CATALOGO = Object.fromEntries(CATALOGO.map((e) => [e.k, e]))
-export const temVideo = (k) => VIDEOS.includes(k) || !!DO_CATALOGO[k]
+export const temVideo = (k) =>
+  VIDEOS.includes(k) || k === 'generico' || !!DO_CATALOGO[k]
 export const nomeFonte = (f) => {
   const k = ehVideo(f) ? f.slice(6) : f
   return MOVIMENTOS[k]?.nome || VARIANTES[k]?.[1] || DO_CATALOGO[k]?.nome || ''

@@ -3,7 +3,7 @@ import { Check, Link2, Search, Sparkles, Upload, X } from 'lucide-react'
 import VERSAO from 'virtual:ex-versoes'
 import { CATALOGO } from './catalogo'
 import Gif from './Gif'
-import { VIDEOS, achaMovimento, ehVideo, nomeFonte } from './movimentos'
+import { VIDEOS, achaMovimento, nomeFonte } from './movimentos'
 
 // Escolher o exercício e o GIF de referência (painel do personal):
 // automático pelo nome, um dos principais, um do catálogo (menos usados,
@@ -82,8 +82,9 @@ export default function EscolheGif({ ex, escolhe, fecha }) {
               <Sparkles size={14} /> Automático
             </b>
             <small>
-              Pelo nome do exercício: {nomeFonte(auto)}
-              {ehVideo(auto) ? ' (vídeo)' : ' (animação)'}
+              {auto === 'generico'
+                ? 'Nome sem vídeo na biblioteca: mostra o manequim'
+                : `Pelo nome do exercício: ${nomeFonte(auto)}`}
             </small>
           </span>
           {!atual && <Check size={18} />}
