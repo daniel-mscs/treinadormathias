@@ -90,14 +90,18 @@ function AvisoErro() {
     const f = (e) => {
       setMsg(e.detail)
       clearTimeout(t)
-      t = setTimeout(() => setMsg(''), 6000)
+      t = setTimeout(() => setMsg(''), e.detail?.ok ? 3500 : 6000)
     }
     addEventListener('mz-erro', f)
     return () => removeEventListener('mz-erro', f)
   }, [])
+  const ok = typeof msg === 'object'
   return msg ? (
-    <div className="mz-aviso" role="alert">
-      {msg}
+    <div
+      className={`mz-aviso ${ok ? 'mz-aviso--ok' : ''}`}
+      role={ok ? 'status' : 'alert'}
+    >
+      {ok ? msg.msg : msg}
     </div>
   ) : null
 }

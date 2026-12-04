@@ -568,7 +568,38 @@ export function muda(fn) {
   estado = copia
   salva()
   avisa()
-  if (online) fila = fila.then(() => manda(antes, copia))
+  if (!online) return marcaSalvo('ok')
+  pendentes++
+  marcaSalvo('salvando')
+  fila = fila
+    .then(() => manda(antes, copia))
+    .then((ok) => {
+      pendentes--
+      if (!ok) falhou = true
+      if (!pendentes) {
+        marcaSalvo(falhou ? 'erro' : 'ok')
+        falhou = false
+      }
+    })
+}
+
+// situação do salvamento automático (o painel mostra "Salvando..." / "Salvo")
+let pendentes = 0
+let falhou = false
+let salvamento = { estado: 'ok', quando: 0 }
+const ouvintesSalvo = new Set()
+function marcaSalvo(e) {
+  salvamento = { estado: e, quando: Date.now() }
+  ouvintesSalvo.forEach((f) => f())
+}
+export function useSalvamento() {
+  return useSyncExternalStore(
+    (f) => {
+      ouvintesSalvo.add(f)
+      return () => ouvintesSalvo.delete(f)
+    },
+    () => salvamento,
+  )
 }
 
 async function manda(antes, depois) {
@@ -583,18 +614,24 @@ async function manda(antes, depois) {
       for (const p of depois.pedidos.filter((x) => !ids.has(x.id)))
         await mandaPedido(p)
     }
+    return true
   } catch (e) {
     console.error(e)
     erro('Não deu pra salvar agora. Confira a internet e tente de novo.')
     // volta pro que está no banco
     if (modo === 'equipe') iniciaEquipe().catch(() => {})
     else if (modo === 'aluno') iniciaAluno(codigoAluno).catch(() => {})
+    return false
   }
 }
 
 // aviso de erro na tela (Personal.jsx mostra)
 export function erro(msg) {
   dispatchEvent(new CustomEvent('mz-erro', { detail: msg }))
+}
+// aviso de que deu certo (verde)
+export function avisoOk(msg) {
+  dispatchEvent(new CustomEvent('mz-erro', { detail: { msg, ok: true } }))
 }
 
 function coloca(parcial, chavePronto) {
