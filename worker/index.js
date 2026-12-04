@@ -9,7 +9,10 @@
 //   DELETE /api/foto/<id>?codigo=X | com login  apaga do banco e do R2
 //   POST   /api/foto?portfolio=1&data=...       equipe envia foto do portfólio
 //   DELETE /api/foto/arquivo/<chave>            equipe apaga arquivo do portfólio
-// Variáveis de ambiente (runtime): SUPABASE_URL e SUPABASE_ANON_KEY.
+// Supabase: vem do build (worker/config.js, gerado pelo npm run build com
+// VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY) ou do runtime da Cloudflare.
+
+import * as CONFIG from './config.js'
 
 const LIMITE = 1.5 * 1024 * 1024
 const CHAVE = /^[a-f0-9-]{36}\.jpg$/
@@ -200,11 +203,16 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url)
     if (!url.pathname.startsWith('/api/foto')) return env.ASSETS.fetch(req)
-    // aceita também os nomes com VITE_ (os mesmos do build)
+    // runtime da Cloudflare, ou os nomes com VITE_, ou o que veio do build
+    // (worker/config.js, gerado com as variáveis do build do site)
     env = {
       ...env,
-      SUPABASE_URL: env.SUPABASE_URL || env.VITE_SUPABASE_URL,
-      SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY,
+      SUPABASE_URL:
+        env.SUPABASE_URL || env.VITE_SUPABASE_URL || CONFIG.SUPABASE_URL,
+      SUPABASE_ANON_KEY:
+        env.SUPABASE_ANON_KEY ||
+        env.VITE_SUPABASE_ANON_KEY ||
+        CONFIG.SUPABASE_ANON_KEY,
     }
     const falta = [
       !env.SUPABASE_URL && 'SUPABASE_URL',
