@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { dataBR, hoje, mesAtual, muda, reais, uid } from './dados'
 import { pergunta } from './Confirma'
+import Escolhe from './Escolhe'
 import { pagoNoMes, recebe } from './Contratos'
 
 // Controle de caixa: entradas e saídas, saldo do mês, mensalidades em
@@ -32,7 +33,14 @@ export const CATEGORIAS = {
     'Outros',
   ],
 }
-export const FORMAS = ['Pix', 'Dinheiro', 'Cartão', 'Transferência', 'Boleto']
+export const FORMAS = [
+  'Pix',
+  'Dinheiro',
+  'Cartão de crédito',
+  'Cartão de débito',
+  'Transferência',
+  'Boleto',
+]
 const MESES = [
   'jan',
   'fev',
@@ -46,6 +54,13 @@ const MESES = [
   'out',
   'nov',
   'dez',
+]
+// categorias padrão + as que o Mathias criou
+export const categoriasDe = (config, tipo) => [
+  ...CATEGORIAS[tipo],
+  ...((config?.categorias || {})[tipo] || []).filter(
+    (c) => !CATEGORIAS[tipo].includes(c),
+  ),
 ]
 export const nomeMes = (m) => `${MESES[+m.slice(5, 7) - 1]}/${m.slice(2, 4)}`
 const anda = (m, d) => {
@@ -259,14 +274,24 @@ export default function Caixa({ loja }) {
             Data
             <input type="date" value={f.data} onChange={set('data')} required />
           </label>
-          <label>
-            Categoria
-            <select value={f.categoria} onChange={set('categoria')}>
-              {CATEGORIAS[tipo].map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
+          <Escolhe
+            rotulo="Categoria"
+            valor={f.categoria}
+            opcoes={categoriasDe(loja.config, tipo)}
+            muda={(v) => setF((x) => ({ ...x, categoria: v }))}
+            salvaNova={(t) =>
+              muda((s) => {
+                const c = s.config.categorias || { entrada: [], saida: [] }
+                c[tipo] = [...(c[tipo] || []), t]
+                s.config.categorias = c
+              })
+            }
+            placeholder={
+              tipo === 'entrada'
+                ? 'Ex.: Venda de suplemento'
+                : 'Ex.: Aluguel da sala'
+            }
+          />
           <label>
             Forma
             <select value={f.forma} onChange={set('forma')}>

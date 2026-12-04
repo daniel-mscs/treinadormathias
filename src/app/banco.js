@@ -178,6 +178,30 @@ const falha = (error) => {
   if (error) throw error
 }
 
+export const dePortfolio = (r) => ({
+  id: r.id,
+  antes: { chave: r.antes_chave, data: r.antes_data || '' },
+  depois: { chave: r.depois_chave, data: r.depois_data || '' },
+  objetivo: r.objetivo,
+  legenda: r.legenda,
+  semRosto: r.sem_rosto,
+  autorizado: r.autorizado,
+  publicar: r.publicar,
+})
+const praPortfolio = (x, i) => ({
+  id: x.id,
+  antes_chave: x.antes.chave,
+  antes_data: vazio(x.antes.data),
+  depois_chave: x.depois.chave,
+  depois_data: vazio(x.depois.data),
+  objetivo: x.objetivo || '',
+  legenda: x.legenda || '',
+  sem_rosto: !!x.semRosto,
+  autorizado: !!x.autorizado,
+  publicar: !!(x.publicar && x.autorizado),
+  ordem: i,
+})
+
 // ---------------- carregar ----------------
 // site (qualquer visitante): serviços ativos, configurações e resultados
 export async function carregaSite() {
@@ -200,7 +224,7 @@ export async function carregaEquipe() {
     const c = db.from(t).select('*')
     return ordem ? c.order(ordem) : c
   }
-  const [al, me, re, fo, sv, ct, cx, pe, cf, eq] = await Promise.all([
+  const [al, me, re, fo, sv, ct, cx, pe, cf, eq, pf] = await Promise.all([
     q('mz_alunos', 'criado_em'),
     q('mz_medidas'),
     q('mz_registros'),
@@ -211,6 +235,7 @@ export async function carregaEquipe() {
     db.from('mz_pedidos').select('*').order('criado_em', { ascending: false }),
     db.from('mz_config').select('dados').eq('id', 1).maybeSingle(),
     db.from('mz_equipe').select('user_id, nome, email').order('criado_em'),
+    db.from('mz_portfolio').select('*').order('ordem'),
   ])
   for (const r of [al, me, re, fo, sv, ct, cx, pe, eq]) falha(r.error)
   const doAluno = (lista, id) => lista.filter((x) => x.aluno_id === id)
@@ -231,6 +256,8 @@ export async function carregaEquipe() {
     pedidos: pe.data.map(dePedido),
     config: cf.data?.dados || {},
     equipe: eq.data,
+    // sem a tabela (SQL 03 ainda não rodado) o portfólio próprio fica vazio
+    portfolio: pf.error ? [] : pf.data.map(dePortfolio),
   }
 }
 
@@ -298,6 +325,12 @@ export async function salvaEquipe(antes, depois) {
     antes.caixa.map(praCaixa),
     depois.caixa.map(praCaixa),
   )
+  if (!igual(antes.portfolio, depois.portfolio))
+    await sincTabela(
+      'mz_portfolio',
+      (antes.portfolio || []).map(praPortfolio),
+      (depois.portfolio || []).map(praPortfolio),
+    )
   await sincTabela(
     'mz_pedidos',
     antes.pedidos.map(praPedido),
@@ -420,6 +453,23 @@ export async function enviaFoto({ codigo, alunoId, data, blob }) {
   })
   if (!r.ok) throw new Error((await r.text()) || 'Não deu pra enviar a foto.')
   return r.json()
+}
+
+// portfólio: só o arquivo (o registro vai pelo mz_portfolio)
+export async function enviaArquivo(blob, data) {
+  const r = await fetch('/api/foto?portfolio=1&data=' + data, {
+    method: 'POST',
+    headers: { 'Content-Type': 'image/jpeg', ...(await cabecalhoEquipe()) },
+    body: blob,
+  })
+  if (!r.ok) throw new Error('Não deu pra enviar a foto.')
+  return r.json()
+}
+export async function apagaArquivo(chave) {
+  await fetch('/api/foto/arquivo/' + chave, {
+    method: 'DELETE',
+    headers: await cabecalhoEquipe(),
+  })
 }
 
 export async function apagaFoto({ codigo, foto }) {

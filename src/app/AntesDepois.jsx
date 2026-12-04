@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   Camera,
+  ChevronLeft,
+  ChevronRight,
   Check,
   EyeOff,
   Globe,
@@ -173,21 +175,33 @@ const Vaga = ({ t }) => (
 // ---------- seção do site ----------
 export function Resultados({ onQuero }) {
   const loja = useLoja()
-  // online: os publicados vêm prontos do banco (mz_resultados, sem nome)
-  const publicados = modoOnline
-    ? loja.resultados.map((r, i) => ({
-        a: {
-          id: 'r' + i,
-          objetivo: r.objetivo,
-          ad: { semRosto: r.semRosto, legenda: r.legenda },
-          medidas: [],
-        },
-        par: { antes: r.antes, depois: r.depois },
+  // online: os publicados vêm prontos do banco (mz_resultados, sem nome,
+  // alunos e portfólio, mais recentes primeiro)
+  const itens = modoOnline
+    ? loja.resultados.map((r) => ({
+        objetivo: r.objetivo,
+        semRosto: r.semRosto,
+        legenda: r.legenda,
+        antes: r.antes,
+        depois: r.depois,
       }))
-    : loja.alunos
-        .filter((a) => a.autorizaFotos && a.ad?.publicar)
-        .map((a) => ({ a, par: parDoAluno(a) }))
-        .filter((x) => x.par)
+    : [
+        ...(loja.portfolio || [])
+          .filter((x) => x.publicar && x.autorizado)
+          .map((x) => ({ ...x })),
+        ...loja.alunos
+          .filter((a) => a.autorizaFotos && a.ad?.publicar)
+          .map((a) => ({ a, par: parDoAluno(a) }))
+          .filter((x) => x.par)
+          .map(({ a, par }) => ({
+            objetivo: a.objetivo,
+            semRosto: a.ad.semRosto,
+            legenda:
+              a.ad.legenda || sugereLegenda(a, par.antes.data, par.depois.data),
+            antes: par.antes,
+            depois: par.depois,
+          })),
+      ]
 
   return (
     <section className="pt-bloco ad-site" id="resultados">
@@ -201,24 +215,10 @@ export function Resultados({ onQuero }) {
         Fotos no mesmo padrão, números das medidas de verdade e tempo real de
         treino. Arraste a barra pra comparar.
       </p>
-      <div className="ad-site__grade">
-        {publicados.map(({ a, par }, i) => (
-          <article key={a.id} className="ad-cartao" data-sobe={i}>
-            <Comparador
-              antes={<Foto f={par.antes} publico />}
-              depois={<Foto f={par.depois} publico />}
-              semRosto={a.ad.semRosto}
-            />
-            <div className="ad-cartao__txt">
-              <b>
-                {a.ad.legenda ||
-                  sugereLegenda(a, par.antes.data, par.depois.data)}
-              </b>
-              <span>{a.objetivo}</span>
-            </div>
-          </article>
-        ))}
-        {publicados.length === 0 && (
+      {itens.length ? (
+        <Carrossel itens={itens} />
+      ) : (
+        <div className="ad-site__grade">
           <article className="ad-cartao" data-sobe>
             <Comparador
               antes={<Vaga t="Foto real do aluno: antes" />}
@@ -231,12 +231,90 @@ export function Resultados({ onQuero }) {
               </span>
             </div>
           </article>
-        )}
-      </div>
+        </div>
+      )}
       <button className="pt-bt" data-sobe onClick={onQuero}>
         Quero o meu antes e depois <ArrowRight size={18} />
       </button>
     </section>
+  )
+}
+
+// carrossel: 1 por vez no celular, 2 no tablet, 3 no computador; arrasta
+// com o dedo (scroll-snap), setas e bolinhas. Até 12 resultados.
+function Carrossel({ itens }) {
+  const trilho = useRef(null)
+  const [pagina, setPagina] = useState(0)
+  const [paginas, setPaginas] = useState(1)
+  const lista = itens.slice(0, 12)
+  useEffect(() => {
+    const t = trilho.current
+    if (!t) return
+    const conta = () => {
+      const n = Math.max(1, Math.round(t.scrollWidth / t.clientWidth))
+      setPaginas(n)
+      setPagina(Math.min(n - 1, Math.round(t.scrollLeft / t.clientWidth)))
+    }
+    conta()
+    t.addEventListener('scroll', conta, { passive: true })
+    addEventListener('resize', conta)
+    return () => {
+      t.removeEventListener('scroll', conta)
+      removeEventListener('resize', conta)
+    }
+  }, [lista.length])
+  const vai = (p) => {
+    const t = trilho.current
+    t?.scrollTo({ left: p * t.clientWidth, behavior: 'smooth' })
+  }
+  return (
+    <div className="ad-car" data-sobe>
+      <div className="ad-car__trilho" ref={trilho} data-lenis-prevent-touch>
+        {lista.map((x, i) => (
+          <article key={i} className="ad-cartao ad-car__item">
+            <Comparador
+              antes={<Foto f={x.antes} publico />}
+              depois={<Foto f={x.depois} publico />}
+              semRosto={x.semRosto}
+            />
+            <div className="ad-cartao__txt">
+              {x.legenda && <b>{x.legenda}</b>}
+              <span>{x.objetivo}</span>
+            </div>
+          </article>
+        ))}
+      </div>
+      {paginas > 1 && (
+        <div className="ad-car__nav">
+          <button
+            className="ad-car__seta"
+            aria-label="Anteriores"
+            disabled={pagina === 0}
+            onClick={() => vai(pagina - 1)}
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <div className="ad-car__pontos">
+            {Array.from({ length: paginas }, (_, i) => (
+              <button
+                key={i}
+                className={i === pagina ? 'on' : ''}
+                aria-label={`Página ${i + 1}`}
+                onClick={() => vai(i)}
+              />
+            ))}
+          </div>
+          <button
+            className="ad-car__seta"
+            aria-label="Próximos"
+            disabled={pagina >= paginas - 1}
+            onClick={() => vai(pagina + 1)}
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
 

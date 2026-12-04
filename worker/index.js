@@ -7,6 +7,8 @@
 //   GET    /api/foto/<chave>?c=X                aluno vê as próprias
 //   GET    /api/foto/<chave>                    público (publicadas) ou equipe
 //   DELETE /api/foto/<id>?codigo=X | com login  apaga do banco e do R2
+//   POST   /api/foto?portfolio=1&data=...       equipe envia foto do portfólio
+//   DELETE /api/foto/arquivo/<chave>            equipe apaga arquivo do portfólio
 // Variáveis de ambiente (runtime): SUPABASE_URL e SUPABASE_ANON_KEY.
 
 const LIMITE = 1.5 * 1024 * 1024
@@ -59,7 +61,52 @@ const loginDe = (req) => {
   return /^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(a) ? a : ''
 }
 
+// a equipe do Mathias (ou o dono da Nukze) está logada?
+async function ehEquipe(env, auth) {
+  if (!auth) return false
+  const r = await supabase(env, '/rest/v1/rpc/mz_eh_equipe', {
+    corpo: {},
+    auth,
+  })
+  return r.ok && r.dados === true
+}
+
+async function lerJpeg(req) {
+  const tamanho = +req.headers.get('Content-Length') || 0
+  if (tamanho > LIMITE) return { erro: resposta('Foto grande demais.', 413) }
+  const bytes = new Uint8Array(await req.arrayBuffer())
+  if (bytes.length > LIMITE)
+    return { erro: resposta('Foto grande demais.', 413) }
+  if (!(bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff))
+    return { erro: resposta('Envie uma foto JPEG.', 415) }
+  return { bytes }
+}
+
+// portfólio: a equipe sobe o arquivo; o registro (mz_portfolio) o app grava
+async function enviaPortfolio(req, env, url) {
+  const data = url.searchParams.get('data') || ''
+  if (!DATA.test(data)) return resposta('Data inválida.', 400)
+  if (!(await ehEquipe(env, loginDe(req))))
+    return resposta('Sem permissão.', 403)
+  const { bytes, erro } = await lerJpeg(req)
+  if (erro) return erro
+  const chave = crypto.randomUUID() + '.jpg'
+  await env.FOTOS.put(chave, bytes, {
+    httpMetadata: { contentType: 'image/jpeg' },
+  })
+  return resposta({ chave, data }, 201)
+}
+
+async function apagaArquivo(req, env, chave) {
+  if (!CHAVE.test(chave)) return resposta('Não encontrada.', 404)
+  if (!(await ehEquipe(env, loginDe(req))))
+    return resposta('Sem permissão.', 403)
+  await env.FOTOS.delete(chave)
+  return resposta({ ok: true })
+}
+
 async function envia(req, env, url) {
+  if (url.searchParams.get('portfolio')) return enviaPortfolio(req, env, url)
   const codigo = url.searchParams.get('codigo')
   const alunoId = url.searchParams.get('aluno')
   const data = url.searchParams.get('data') || ''
@@ -160,6 +207,8 @@ export default {
       if (req.method === 'POST' && !resto) return await envia(req, env, url)
       if (req.method === 'GET' && resto)
         return await entrega(req, env, resto, url)
+      if (req.method === 'DELETE' && resto.startsWith('arquivo/'))
+        return await apagaArquivo(req, env, resto.slice('arquivo/'.length))
       if (req.method === 'DELETE' && resto)
         return await apaga(req, env, resto, url)
       return resposta('Não encontrado.', 404)

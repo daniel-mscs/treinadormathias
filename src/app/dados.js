@@ -161,6 +161,9 @@ export function configPadrao() {
     cref: '',
     lembretePesoDias: 7,
     avisoVencimentoDias: 30,
+    // o que o Mathias acrescenta além das opções padrão
+    objetivos: [],
+    categorias: { entrada: [], saida: [] },
     horarios: [
       h('Segunda', '06:00', '21:00'),
       h('Terça', '06:00', '21:00'),
@@ -178,6 +181,7 @@ function completa(e) {
   const x = extras()
   for (const k of ['servicos', 'caixa', 'contratos', 'config'])
     if (!e[k]) e[k] = x[k]
+  if (!e.portfolio) e.portfolio = []
   // login antigo (uma conta só) vira a lista de acessos
   if (!e.contas) e.contas = e.conta ? [{ nome: '', ...e.conta }] : []
   delete e.conta
@@ -510,6 +514,7 @@ const vazioOnline = () => ({
   contas: [],
   equipe: [],
   resultados: [],
+  portfolio: [],
   pronto: { site: false, equipe: false, aluno: false },
 })
 let estado = online ? vazioOnline() : carrega()
@@ -729,6 +734,49 @@ export const OBJETIVOS = [
   'Saúde e postura',
 ]
 export const MODALIDADES = ['Presencial', 'Online', 'Híbrido']
+// objetivos: os padrão + os que o Mathias criou
+export const objetivosDe = (config) => [
+  ...OBJETIVOS,
+  ...(config?.objetivos || []).filter((o) => !OBJETIVOS.includes(o)),
+]
+// serviços de exemplo pra ele começar (ocultos e sem preço até ele revisar)
+export function servicosExemplo() {
+  const sv = (nome, descricao, itens, destaque = false) => ({
+    id: uid(),
+    nome,
+    preco: '',
+    periodo: 'mês',
+    descricao,
+    itens,
+    destaque,
+    ativo: false,
+  })
+  return [
+    sv('Consultoria online', 'Treino e dieta no app, de onde você estiver.', [
+      'Treino e dieta no app',
+      'Ajuste a cada 15 dias',
+      'Correção de técnica por vídeo',
+      'Suporte no WhatsApp',
+    ]),
+    sv(
+      'Presencial 2x',
+      'Dois treinos por semana comigo do lado.',
+      [
+        '2 treinos guiados por semana',
+        'Treino extra no app',
+        'Dieta e avaliação mensal',
+        'Área do aluno completa',
+      ],
+      true,
+    ),
+    sv('Presencial 3x', 'Acompanhamento de perto, três vezes por semana.', [
+      '3 treinos guiados por semana',
+      'Dieta e avaliação mensal',
+      'Ajuste semanal',
+      'Prioridade de horário',
+    ]),
+  ]
+}
 
 // navegação por hash: #/ site · #/alunos · #/painel · #/aluno/<id>
 export const vai = (r) => (location.hash = r)
