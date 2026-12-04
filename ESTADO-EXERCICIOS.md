@@ -92,3 +92,6 @@ O Daniel tem um pacote de GIFs comprado (boneco 3D anatômico, músculo em verme
 - rosca: quadros 0 e 6 da rosca direta com barra W
 
 Usar sempre o boneco masculino (o pacote tem os dois). Se o Daniel aprovar, a ideia é trocar os 8 vídeos atuais também, pra não misturar estilo. Falta confirmar se a licença comprada cobre o app de cliente.
+
+Lote 2 (04/12/2026): terra (trocou o vídeo do ator), goblet (agachamento sumo com halter), legpress, extensora e abducao (cadeira abdutora, boneco feminino: o pacote só tem esse). Quadros 0 e 6 de cada GIF.
+Faltam do lote 2: agachamento livre com barra (os GIFs enviados eram avanço com barra e sumo com barra), flexora, elevação pélvica e panturrilha (chegaram em .webp parado).
