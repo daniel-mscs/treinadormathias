@@ -6,7 +6,7 @@ import {
   Mouse,
   Pointer,
   RefreshCw,
-  Salad,
+  Target,
   ShieldCheck,
 } from 'lucide-react'
 import { gsap } from 'gsap'
@@ -47,9 +47,9 @@ const QUADROS = [
   {
     pos: 'tr-q3',
     de: 'inset(100% 100% 0% 0%)',
-    Icone: Salad,
-    tit: 'Dieta no mesmo plano',
-    txt: 'Alimentação alinhada ao treino, com trocas simples pro dia a dia.',
+    Icone: Target,
+    tit: 'Emagrecer ou ganhar massa',
+    txt: 'Estratégia pro seu objetivo, com o treino certo pra cada fase.',
   },
   {
     pos: 'tr-q4',

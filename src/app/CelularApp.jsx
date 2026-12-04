@@ -97,14 +97,14 @@ export default function CelularApp() {
                 <video
                   ref={vid}
                   className={`cel__video ${video ? 'on' : ''}`}
-                  src="/app-video.mp4"
-                  poster="/app-video.webp"
+                  src="/app-video.mp4?v=2"
+                  poster="/app-video.webp?v=2"
                   muted
                   loop
                   playsInline
                   autoPlay
                   preload="metadata"
-                  aria-label="Vídeo da área do aluno: treino guiado, dieta, peso e medidas"
+                  aria-label="Vídeo da área do aluno: treino guiado, peso e medidas"
                   onCanPlay={() => setVideo(true)}
                   onError={() => setVideo(false)}
                 />

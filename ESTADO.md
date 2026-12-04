@@ -89,3 +89,9 @@ Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primei
 - Foto real do Mathias no Sobre (hoje é a capa do terra) e vídeo do app (`public/app-video.mp4`).
 - Dados reais: CREF, cidade, Instagram, preços. Tirar os botões de demonstração da entrada do aluno quando for pro ar.
 - Vídeos dos exercícios com o ator novo (Guilherme gerando pelo Flow).
+
+## Dieta (04/12/2026)
+
+- O Mathias não tem autorização pra prescrever dieta (é do nutricionista). Saiu de todos os textos do site.
+- Aba Dieta da área do aluno agora é **por aluno**: `aluno.dieta.mostrar` (fica dentro do jsonb `dieta`, sem SQL). Desligada por padrão; o personal liga no painel (aba Dieta do aluno, no topo, ou em Dados).
+- Vídeo do celular do site (`public/app-video.mp4`) gravado de novo sem a aba Dieta, com Playwright (viewport 390x816, `deviceScaleFactor: 1`; com 2 o Playwright grava só um pedaço da tela).

@@ -57,17 +57,12 @@ function extras() {
     ativo: true,
   })
   const servicos = [
-    sv(
-      'Consultoria online',
-      189,
-      'Treino e dieta no app, de onde você estiver.',
-      [
-        'Treino e dieta no app',
-        'Ajuste a cada 15 dias',
-        'Correção de técnica por vídeo',
-        'Suporte no WhatsApp',
-      ],
-    ),
+    sv('Consultoria online', 189, 'Treino no app, de onde você estiver.', [
+      'Treino no app',
+      'Ajuste a cada 15 dias',
+      'Correção de técnica por vídeo',
+      'Suporte no WhatsApp',
+    ]),
     sv(
       'Presencial 2x',
       480,
@@ -75,7 +70,7 @@ function extras() {
       [
         '2 treinos guiados por semana',
         'Treino extra no app',
-        'Dieta e avaliação mensal',
+        'Avaliação mensal',
         'Área do aluno completa',
       ],
       true,
@@ -86,7 +81,7 @@ function extras() {
       'Acompanhamento de perto, três vezes por semana.',
       [
         '3 treinos guiados por semana',
-        'Dieta e avaliação mensal',
+        'Avaliação mensal',
         'Ajuste semanal',
         'Prioridade de horário',
       ],
@@ -752,8 +747,8 @@ export function servicosExemplo() {
     ativo: false,
   })
   return [
-    sv('Consultoria online', 'Treino e dieta no app, de onde você estiver.', [
-      'Treino e dieta no app',
+    sv('Consultoria online', 'Treino no app, de onde você estiver.', [
+      'Treino no app',
       'Ajuste a cada 15 dias',
       'Correção de técnica por vídeo',
       'Suporte no WhatsApp',
@@ -764,14 +759,14 @@ export function servicosExemplo() {
       [
         '2 treinos guiados por semana',
         'Treino extra no app',
-        'Dieta e avaliação mensal',
+        'Avaliação mensal',
         'Área do aluno completa',
       ],
       true,
     ),
     sv('Presencial 3x', 'Acompanhamento de perto, três vezes por semana.', [
       '3 treinos guiados por semana',
-      'Dieta e avaliação mensal',
+      'Avaliação mensal',
       'Ajuste semanal',
       'Prioridade de horário',
     ]),

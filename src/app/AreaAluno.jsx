@@ -125,20 +125,22 @@ export default function AreaAluno({ id }) {
           naAba={aba === 'peso'}
         />
         <div className="pn-abas pa-abas" role="tablist">
-          {ABAS.map(([k, I, t]) => (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={aba === k}
-              className={aba === k ? 'on' : ''}
-              onClick={() => setAba(k)}
-            >
-              <I size={16} /> {t}
-            </button>
-          ))}
+          {ABAS.filter(([k]) => k !== 'dieta' || aluno.dieta?.mostrar).map(
+            ([k, I, t]) => (
+              <button
+                key={k}
+                role="tab"
+                aria-selected={aba === k}
+                className={aba === k ? 'on' : ''}
+                onClick={() => setAba(k)}
+              >
+                <I size={16} /> {t}
+              </button>
+            ),
+          )}
         </div>
         {aba === 'treino' && <Treino aluno={aluno} />}
-        {aba === 'dieta' && <Dieta aluno={aluno} />}
+        {aba === 'dieta' && aluno.dieta?.mostrar && <Dieta aluno={aluno} />}
         {aba === 'peso' && (
           <Peso aluno={aluno} dias={loja.config.lembretePesoDias} />
         )}

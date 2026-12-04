@@ -3393,3 +3393,10 @@ span.pf__uma img {
   flex: 1;
   min-width: 0;
 }
+.pn-mostra-dieta span {
+  display: grid;
+  gap: 2px;
+}
+.pn-mostra-dieta small {
+  opacity: 0.75;
+}

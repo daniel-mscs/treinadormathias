@@ -9,7 +9,6 @@ import {
   Lock,
   MessageCircle,
   Ruler,
-  Salad,
   Smartphone,
   Target,
   UserRound,
@@ -128,7 +127,7 @@ const METODO = [
   [
     Target,
     'Plano',
-    'Treino e dieta montados juntos, com metas claras pra cada mês.',
+    'Treino montado pro seu objetivo, com metas claras pra cada mês.',
   ],
   [
     Dumbbell,
@@ -335,9 +334,6 @@ function Site() {
             <li>
               <Check size={16} /> Estratégias para emagrecimento e hipertrofia
             </li>
-            <li>
-              <Check size={16} /> Treino e dieta no mesmo plano
-            </li>
           </ul>
         </div>
       </section>
@@ -357,11 +353,6 @@ function Site() {
                 Dumbbell,
                 'Treino do dia',
                 'Séries, repetições, carga e descanso. Marca cada exercício feito.',
-              ],
-              [
-                Salad,
-                'Sua dieta',
-                'Refeições, horários e metas de proteína, carboidrato e água.',
               ],
               [
                 Ruler,
@@ -699,8 +690,7 @@ function Entrar() {
             <UserRound size={28} />
             <h2>Sou aluno</h2>
             <p>
-              Veja seu treino e sua dieta, registre peso e medidas e acompanhe
-              suas metas.
+              Veja seu treino, registre peso e medidas e acompanhe suas metas.
             </p>
             <label>
               Código de acesso
