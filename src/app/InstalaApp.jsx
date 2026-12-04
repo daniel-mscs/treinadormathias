@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Download, Share, SquarePlus, X } from 'lucide-react'
+import { Download, EllipsisVertical, Share, SquarePlus, X } from 'lucide-react'
 
 // Botão "Instalar app" da área do aluno (PWA).
 // Android/PC: usa o aviso do navegador (beforeinstallprompt).
 // iPhone: o Safari não tem esse aviso, então mostra o passo a passo
 // (Compartilhar > Adicionar à Tela de Início).
+// Sem o aviso no Android/PC (navegador do Instagram/WhatsApp, Firefox,
+// Samsung, ou o Chrome ainda não liberou): mostra o passo a passo pelo menu.
 // Já aberto como app: o botão some.
 export const ehApp = () =>
   matchMedia('(display-mode: standalone)').matches ||
@@ -44,7 +46,7 @@ export default function InstalaApp() {
     }
   }, [])
 
-  if (instalado || (!aviso && !ehIphone())) return null
+  if (instalado) return null
 
   async function instala() {
     if (aviso) {
@@ -66,7 +68,7 @@ export default function InstalaApp() {
           className="pa-passo"
           role="dialog"
           aria-modal="true"
-          aria-label="Instalar no iPhone"
+          aria-label="Instalar o app"
           onClick={(e) => e.target === e.currentTarget && setPasso(false)}
         >
           <div className="pa-passo__caixa">
@@ -77,20 +79,47 @@ export default function InstalaApp() {
             >
               <X size={18} />
             </button>
-            <h2>Instalar no iPhone</h2>
-            <ol>
-              <li>
-                Abra este link no <b>Safari</b>.
-              </li>
-              <li>
-                Toque em <Share size={16} /> <b>Compartilhar</b>, na barra de
-                baixo.
-              </li>
-              <li>
-                Escolha <SquarePlus size={16} />{' '}
-                <b>Adicionar à Tela de Início</b>.
-              </li>
-            </ol>
+            {ehIphone() ? (
+              <>
+                <h2>Instalar no iPhone</h2>
+                <ol>
+                  <li>
+                    Abra este link no <b>Safari</b>.
+                  </li>
+                  <li>
+                    Toque em <Share size={16} /> <b>Compartilhar</b>, na barra
+                    de baixo.
+                  </li>
+                  <li>
+                    Escolha <SquarePlus size={16} />{' '}
+                    <b>Adicionar à Tela de Início</b>.
+                  </li>
+                </ol>
+              </>
+            ) : (
+              <>
+                <h2>Instalar o app</h2>
+                <ol>
+                  <li>
+                    Abra este link no <b>Chrome</b> (se abriu pelo Instagram ou
+                    WhatsApp, toque nos três pontinhos e escolha abrir no
+                    navegador).
+                  </li>
+                  <li>
+                    Toque no menu <EllipsisVertical size={16} />, no canto de
+                    cima.
+                  </li>
+                  <li>
+                    Escolha <b>Instalar app</b> ou{' '}
+                    <b>Adicionar à tela inicial</b>.
+                  </li>
+                </ol>
+                <p className="pa-passo__pc">
+                  No computador: clique no ícone de instalar na barra de
+                  endereço do Chrome ou do Edge.
+                </p>
+              </>
+            )}
             <p>
               Pronto: o ícone do Mathias fica junto dos seus apps e abre direto
               no seu treino.

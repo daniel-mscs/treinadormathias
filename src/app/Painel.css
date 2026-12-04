@@ -3718,3 +3718,9 @@ span.pf__uma img {
     animation: none;
   }
 }
+
+/* passo a passo de instalar: dica do computador separada do "Pronto" */
+.pa-passo__caixa .pa-passo__pc {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
