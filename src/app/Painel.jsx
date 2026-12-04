@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  Cake,
   Camera,
   Check,
   Dumbbell,
@@ -40,6 +41,7 @@ import EscolheGif from './EscolheGif'
 import { TECNICAS, grupos, nomeGrupo, segundos } from './Guiado'
 import { MOVIMENTOS, VIDEOS, fonteGif, nomeFonte } from './movimentos'
 import { CATALOGO } from './catalogo'
+import { diaMes, faltaProNiver, idade } from './aniversario'
 
 // nomes pra sugerir no campo do exercício
 const NOMES_EX = [
@@ -222,6 +224,11 @@ function Resumo({ loja, abre, irPedidos }) {
   const ultPeso = (a) => [...a.medidas].reverse().find((m) => m.peso)?.data
   const semPeso = ativos.filter((a) => diasDesde(ultPeso(a)) >= pesoDias)
   const novos = loja.pedidos.filter((p) => p.status === 'novo')
+  // aniversários: hoje e nos próximos 7 dias
+  const niver = ativos
+    .map((a) => [a, faltaProNiver(a.nascimento)])
+    .filter(([, f]) => f !== null && f <= 7)
+    .sort((x, y) => x[1] - y[1])
   return (
     <>
       <h1 className="pn-tit">Bom treino, Mathias</h1>
@@ -243,6 +250,41 @@ function Resumo({ loja, abre, irPedidos }) {
           <b>{vencendo.length}</b>
         </div>
       </div>
+      {niver.length > 0 && (
+        <section className="pn-caixa pn-niver">
+          <h2>
+            <Cake size={18} /> Aniversários da semana
+          </h2>
+          {niver.map(([a, f]) => (
+            <div key={a.id} className="pn-linha">
+              <button className="pn-link" onClick={() => abre(a.id)}>
+                {a.nome}
+              </button>
+              <span>
+                {diaMes(a.nascimento)} · {idade(a.nascimento) + (f ? 1 : 0)}{' '}
+                anos
+              </span>
+              <em className={f ? 'atencao' : 'bom'}>
+                {f === 0 ? 'hoje!' : f === 1 ? 'amanhã' : `em ${f} dias`}
+              </em>
+              <a
+                className="pn-icone"
+                href={zap(
+                  a.fone,
+                  f === 0
+                    ? `Feliz aniversário, ${a.nome.split(' ')[0]}! 🎉 Muita saúde e treino em dia nesse novo ciclo!`
+                    : `Oi ${a.nome.split(' ')[0]}!`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Mandar parabéns no WhatsApp"
+              >
+                <MessageCircle size={16} />
+              </a>
+            </div>
+          ))}
+        </section>
+      )}
       <div className="pn-duas">
         <section className="pn-caixa">
           <h2>Sem se pesar há {pesoDias} dias ou mais</h2>
@@ -1321,6 +1363,16 @@ function EditaDados({ aluno, volta }) {
           type="date"
           valor={aluno.vence}
           grava={m('vence')}
+        />
+        <Campo
+          rotulo={
+            idade(aluno.nascimento) !== null
+              ? `Nascimento (${idade(aluno.nascimento)} anos)`
+              : 'Nascimento'
+          }
+          type="date"
+          valor={aluno.nascimento || ''}
+          grava={m('nascimento')}
         />
         <label className="pn-troca">
           <input

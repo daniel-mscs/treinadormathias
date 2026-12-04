@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   ArrowLeft,
   BellRing,
+  Cake,
   CalendarPlus,
   Camera,
   Check,
@@ -49,6 +50,7 @@ import Guiado, {
 import { fonteGif } from './movimentos'
 import { FotosAluno } from './AntesDepois'
 import InstalaApp from './InstalaApp'
+import { diasDoNiver, idade } from './aniversario'
 
 // Área do aluno: treino do dia (marca cada exercício e conclui), dieta,
 // evolução (registra peso, altura e medidas, vê IMC e gráfico) e estratégias.
@@ -142,6 +144,8 @@ export default function AreaAluno({ id }) {
     )
 
   const primeiro = aluno.nome.split(' ')[0]
+  const anos = idade(aluno.nascimento)
+  const niver = diasDoNiver(aluno.nascimento) // 0 = hoje, até 5 = atrasado
   return (
     <div className="pn pn--aluno">
       <Rolagem />
@@ -178,14 +182,37 @@ export default function AreaAluno({ id }) {
         )}
       </header>
       <main className="pa-meio">
-        <h1 className="pa-ola">
-          <Pulsa texto={`${saudacao()}, ${primeiro.toUpperCase()}`} />
-        </h1>
-        <p className="pa-frase">{fraseDoDia()}</p>
-        <p className="pa-fimano">{fimDoAno()}</p>
+        {niver !== null ? (
+          <div className="pa-niver">
+            <span className="pa-niver__festa" aria-hidden="true">
+              🎉🎂🎉
+            </span>
+            <h1 className="pa-ola">
+              <Pulsa
+                texto={`FELIZ ANIVERSÁRIO${niver ? ' ATRASADO' : ''}, ${primeiro.toUpperCase()}!`}
+              />
+            </h1>
+            <p className="pa-frase">
+              {niver === 0
+                ? `Hoje você completa ${anos} anos! Muita saúde, energia e treino em dia nesse novo ciclo. Parabéns!`
+                : `Seu aniversário foi ${niver === 1 ? 'ontem' : `há ${niver} dias`}, mas ainda dá tempo: parabéns pelos ${anos} anos! Muita saúde e muito treino nesse novo ciclo.`}
+            </p>
+            <p className="pa-fimano">Um abraço do Mathias 💪</p>
+          </div>
+        ) : (
+          <>
+            <h1 className="pa-ola">
+              <Pulsa texto={`${saudacao()}, ${primeiro.toUpperCase()}`} />
+            </h1>
+            <p className="pa-frase">{fraseDoDia()}</p>
+            <p className="pa-fimano">{fimDoAno()}</p>
+          </>
+        )}
         <p className="pn-sub">
           {aluno.objetivo} · {aluno.plano || aluno.modalidade}
+          {anos !== null && ` · ${anos} anos`}
         </p>
+        {!aluno.nascimento && !doPainel && <PerguntaNiver aluno={aluno} />}
         <ResumoCorpo aluno={aluno} />
         <AvisoPeso
           aluno={aluno}
@@ -237,6 +264,39 @@ export default function AreaAluno({ id }) {
 }
 
 // aviso no topo quando passou da hora de se pesar
+// pede a data de nascimento uma vez (some quando o aluno salva)
+function PerguntaNiver({ aluno }) {
+  const [data, setData] = useState('')
+  const hojeTxt = hoje()
+  const ok = /^\d{4}-\d{2}-\d{2}$/.test(data) && data < hojeTxt && data > '1900'
+  return (
+    <form
+      className="pa-pergunta"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (ok) mudaAluno(aluno.id, (a) => (a.nascimento = data))
+      }}
+    >
+      <Cake size={20} />
+      <label>
+        <b>Quando é o seu aniversário?</b>
+        <small>Pra gente comemorar com você no dia.</small>
+        <input
+          type="date"
+          value={data}
+          max={hojeTxt}
+          min="1900-01-01"
+          onChange={(e) => setData(e.target.value)}
+          aria-label="Data de nascimento"
+        />
+      </label>
+      <button className="pn-bt" type="submit" disabled={!ok}>
+        Salvar
+      </button>
+    </form>
+  )
+}
+
 function AvisoPeso({ aluno, dias, irPeso, naAba }) {
   const ult = ultPeso(aluno)
   const faz = ult ? diasDesde(ult) : null

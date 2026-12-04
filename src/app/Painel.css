@@ -951,6 +951,60 @@ label.pn-form {
 .pa-ola .pulsa {
   white-space: normal;
 }
+/* aniversário: saudação especial no dia (e até 5 dias depois) */
+.pa-niver {
+  position: relative;
+  margin-bottom: 10px;
+  padding: 18px 18px 6px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--pn-cor) 50%, transparent);
+  background: radial-gradient(
+    120% 90% at 50% 0%,
+    color-mix(in srgb, var(--pn-cor) 22%, transparent),
+    transparent 70%
+  );
+}
+.pa-niver__festa {
+  display: block;
+  font-size: 30px;
+  margin-bottom: 4px;
+  animation: pa-festa 1.6s ease-in-out infinite;
+}
+@keyframes pa-festa {
+  50% {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-niver__festa {
+    animation: none;
+  }
+}
+/* pergunta do aniversário (some quando o aluno salva) */
+.pa-pergunta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 0 0 14px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px dashed color-mix(in srgb, var(--pn-cor) 55%, transparent);
+  color: var(--pn-cor);
+}
+.pa-pergunta label {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 200px;
+  color: var(--pt-txt);
+}
+.pa-pergunta small {
+  color: var(--pt-suave);
+}
+.pa-pergunta input {
+  margin-top: 4px;
+}
+
 /* frase do dia e contagem pro fim do ano, embaixo da saudação */
 .pa-frase {
   margin: -6px 0 6px;
@@ -2277,6 +2331,20 @@ label.pn-form {
   font-style: normal;
   font-size: 12px;
   margin-left: auto;
+}
+
+/* aniversários da semana (visão geral) */
+.pn-niver {
+  margin-bottom: 14px;
+}
+.pn-niver h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pn-niver em.bom {
+  color: var(--pn-cor);
+  font-weight: 800;
 }
 
 /* código de acesso do aluno */
