@@ -42,6 +42,7 @@ Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primei
 - `Confirma.jsx`: caixa de confirmação no visual do site (no lugar do `confirm()`), usada em apagar foto, medida, treino, aluno, lançamento, serviço etc.
 
 - Objetivo do aluno e categoria do caixa com "+ Outro" (`Escolhe.jsx`), guardados em `config.objetivos` e `config.categorias`. Formas de pagamento com cartão de crédito e débito. Serviços: com a lista vazia aparece "Usar modelos de exemplo" (3 planos ocultos e sem preço).
+- Esconder rosto: corta a parte de cima (formato 4:3) e, marcado, aparece **Altura do corte** pra foto de antes e de depois (0 a 100, padrão 100 = só a parte de baixo). Alunos guardam em `ad.corteAntes/corteDepois`; portfólio nas colunas `corte_antes/corte_depois` (`supabase/04-corte-rosto.sql`; o app só manda a coluna quando o corte foi mexido).
 - Home: antes e depois num carrossel (1/2/3 por vez, setas e bolinhas, até 12, mais recentes primeiro).
 
 ## Área do aluno (`src/app/AreaAluno.jsx`)

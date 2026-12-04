@@ -113,15 +113,30 @@ export function parDoAluno(aluno) {
 }
 
 // ---------- comparador com a barrinha de arrastar ----------
-export function Comparador({ antes, depois, semRosto, rotulos = true }) {
+// semRosto corta a parte de cima; corteAntes/corteDepois (0 a 100) dizem
+// que altura de cada foto aparece (100 = só a parte de baixo)
+const corte = (v) => ({ '--corte': (v ?? 100) + '%' })
+
+export function Comparador({
+  antes,
+  depois,
+  semRosto,
+  corteAntes,
+  corteDepois,
+  rotulos = true,
+}) {
   const [x, setX] = useState(50)
   return (
     <div
       className={`ad-comp ${semRosto ? 'ad-comp--semrosto' : ''}`}
       style={{ '--x': x + '%' }}
     >
-      <div className="ad-comp__img">{antes}</div>
-      <div className="ad-comp__img ad-comp__depois">{depois}</div>
+      <div className="ad-comp__img" style={corte(corteAntes)}>
+        {antes}
+      </div>
+      <div className="ad-comp__img ad-comp__depois" style={corte(corteDepois)}>
+        {depois}
+      </div>
       <span className="ad-comp__linha" aria-hidden="true">
         <i />
       </span>
@@ -139,6 +154,31 @@ export function Comparador({ antes, depois, semRosto, rotulos = true }) {
         onChange={(e) => setX(+e.target.value)}
         aria-label="Arraste pra comparar antes e depois"
       />
+    </div>
+  )
+}
+
+// ajuste do "esconder rosto": quanto de cada foto sobe ou desce no corte
+export function AjusteCorte({ antes, depois, muda }) {
+  return (
+    <div className="ad-corte">
+      <small>Altura do corte: arraste até o rosto sumir nas duas fotos.</small>
+      {[
+        ['corteAntes', 'Antes', antes],
+        ['corteDepois', 'Depois', depois],
+      ].map(([k, t, v]) => (
+        <label key={k}>
+          <span>{t}</span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={v ?? 100}
+            onChange={(e) => muda(k, +e.target.value)}
+            aria-label={`Altura do corte da foto de ${t.toLowerCase()}`}
+          />
+        </label>
+      ))}
     </div>
   )
 }
@@ -181,6 +221,8 @@ export function Resultados({ onQuero }) {
     ? loja.resultados.map((r) => ({
         objetivo: r.objetivo,
         semRosto: r.semRosto,
+        corteAntes: r.corteAntes,
+        corteDepois: r.corteDepois,
         legenda: r.legenda,
         antes: r.antes,
         depois: r.depois,
@@ -196,6 +238,8 @@ export function Resultados({ onQuero }) {
           .map(({ a, par }) => ({
             objetivo: a.objetivo,
             semRosto: a.ad.semRosto,
+            corteAntes: a.ad.corteAntes,
+            corteDepois: a.ad.corteDepois,
             legenda:
               a.ad.legenda || sugereLegenda(a, par.antes.data, par.depois.data),
             antes: par.antes,
@@ -276,6 +320,8 @@ function Carrossel({ itens }) {
               antes={<Foto f={x.antes} publico />}
               depois={<Foto f={x.depois} publico />}
               semRosto={x.semRosto}
+              corteAntes={x.corteAntes}
+              corteDepois={x.corteDepois}
             />
             <div className="ad-cartao__txt">
               {x.legenda && <b>{x.legenda}</b>}
@@ -535,6 +581,8 @@ export function EditaAntesDepois({ aluno }) {
               antes={<Foto f={par.antes} />}
               depois={<Foto f={par.depois} />}
               semRosto={ad.semRosto}
+              corteAntes={ad.corteAntes}
+              corteDepois={ad.corteDepois}
             />
             <div className="pn-form">
               <label>
@@ -553,6 +601,13 @@ export function EditaAntesDepois({ aluno }) {
                 />
                 <EyeOff size={16} /> Esconder o rosto (corta a parte de cima)
               </label>
+              {ad.semRosto && (
+                <AjusteCorte
+                  antes={ad.corteAntes}
+                  depois={ad.corteDepois}
+                  muda={grava}
+                />
+              )}
               <p className={`ad-status ${aluno.autorizaFotos ? 'ok' : ''}`}>
                 <ShieldCheck size={16} />
                 {aluno.autorizaFotos
