@@ -2,9 +2,9 @@
 
 Cliente da Nukze (Daniel). Site + painel do personal + área do aluno (PWA), numa página só com rotas por hash. Veio do conceito `nukze.com.br/personal/` (repo `daniel-mscs/nukze`) em 03/12/2026.
 
-- Estado completo e histórico: `ESTADO.md`. Prompts dos vídeos dos exercícios (Google Flow): `PROMPTS-FLOW.md`.
+- Estado completo e histórico: `ESTADO.md`. Prompts das 4 imagens de cada exercício (Google Flow): `PROMPTS-FLOW.md`; estado dos exercícios: `ESTADO-EXERCICIOS.md`.
 - Código em `src/app/`. Entrada `src/main.jsx`. Arquivos públicos em `public/` (quadros do terra em `public/terra`, vídeos dos exercícios em `public/ex`).
-- Vídeos dos exercícios: `bash scripts/exercicio.sh video.mp4 chave` (ver `ESTADO.md`).
+- Vídeos dos exercícios: `bash scripts/quadros.sh pasta chave` (4 imagens) ou `scripts/exercicio.sh` (vídeo). Ver `ESTADO-EXERCICIOS.md`.
 
 ## Regras
 

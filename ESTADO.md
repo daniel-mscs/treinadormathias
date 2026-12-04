@@ -53,10 +53,13 @@ Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primei
 
 ## Scripts pros vídeos dos exercícios
 
+- Tudo sobre os exercícios (fluxo, regras, o que falta): `ESTADO-EXERCICIOS.md`.
+- `scripts/quadros.sh pasta chave`: modelo das 4 imagens (`chave-1..4.png`) vira o vídeo em loop com transição.
+
 - `scripts/exercicio.sh video.mp4 chave [dx]`: recorta quadrado, acha o loop e gera `public/ex/<chave>.mp4` + `.webp`. `DY=0.27` muda o corte vertical; `VAIVEM="ini fim"` faz ida e volta (usar nos vídeos do método A → B dos prompts).
 - `scripts/loop.py` (rodar com `python3 -I`).
 - Depois: pôr a chave em `VIDEOS` (`src/app/movimentos.js`). Variações de equipamento em `VARIANTES` (acha pelo nome do exercício).
-- Prompts: `PROMPTS-FLOW.md` (ator de referência no Canva, imagem A + B + vídeo por exercício, 27 variações, supino refeito).
+- Prompts: `PROMPTS-FLOW.md` (ator de referência no Canva, 4 imagens por exercício (1 com o ator, 2 a 4 editando a 1), 27 variações).
 
 ## Deploy
 

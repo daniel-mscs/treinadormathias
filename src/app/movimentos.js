@@ -382,7 +382,14 @@ export const MOVIMENTOS = {
 // Exercícios com vídeo real (public/ex/<chave>.mp4, feitos com
 // scripts/exercicio.sh a partir dos vídeos do Flow). Quem está aqui usa o
 // vídeo; o resto usa o boneco animado até ganhar vídeo.
-export const VIDEOS = ['terra', 'supino', 'agachamento', 'remada', 'elevacao']
+export const VIDEOS = [
+  'terra',
+  'supino',
+  'agachamento',
+  'remada',
+  'elevacao',
+  'pelvica',
+]
 export const VIDEO_TERRA = 'video:terra'
 export const ehVideo = (f) => String(f || '').startsWith('video:')
 export const nomeFonte = (f) => {
