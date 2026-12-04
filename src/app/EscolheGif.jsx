@@ -3,13 +3,7 @@ import { Check, Link2, Search, Sparkles, Upload, X } from 'lucide-react'
 import VERSAO from 'virtual:ex-versoes'
 import { CATALOGO } from './catalogo'
 import Gif from './Gif'
-import {
-  MOVIMENTOS,
-  VIDEOS,
-  achaMovimento,
-  ehVideo,
-  nomeFonte,
-} from './movimentos'
+import { VIDEOS, achaMovimento, ehVideo, nomeFonte } from './movimentos'
 
 // Escolher o exercício e o GIF de referência (painel do personal):
 // automático pelo nome, um dos principais, um do catálogo (menos usados,
@@ -53,11 +47,8 @@ export default function EscolheGif({ ex, escolhe, fecha }) {
     r.readAsDataURL(f)
   }
 
-  // principais: os vídeos de VIDEOS e o cardio (boneco desenhado)
-  const principais = [
-    ...VIDEOS.map((k) => ['video:' + k, nomeFonte('video:' + k)]),
-    ['cardio', MOVIMENTOS.cardio.nome],
-  ]
+  // principais: os vídeos de VIDEOS (inclui esteira e bike)
+  const principais = VIDEOS.map((k) => ['video:' + k, nomeFonte('video:' + k)])
   const q = sem(busca)
   const achados = CATALOGO.filter((e) => !q || sem(e.nome).includes(q))
   const grupos = [...new Set(achados.map((e) => e.grupo))]

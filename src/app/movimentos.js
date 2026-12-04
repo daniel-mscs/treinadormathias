@@ -344,7 +344,7 @@ export const MOVIMENTOS = {
     B: { ...em_pe, ua: 90, fa: 94 },
   },
   cardio: {
-    nome: 'Cardio (esteira, bike, corrida)',
+    nome: 'Esteira (corrida ou caminhada)',
     dur: 0.8,
     esteira: true,
     A: {
@@ -408,6 +408,8 @@ export const VIDEOS = [
   'flexora',
   'panturrilha',
   'agachamento',
+  'cardio',
+  'bike',
 ]
 export const VIDEO_TERRA = 'video:terra'
 export const ehVideo = (f) => String(f || '').startsWith('video:')
@@ -502,6 +504,10 @@ export const VARIANTES = {
   panturrilhaSentado: [/panturrilha.*(sentad|banco)/, 'Panturrilha sentado'],
   aducao: [/aducao/, 'Adução na máquina'],
   mesaFlexora: [/mesa flexora|flexora deitad/, 'Mesa flexora'],
+  bike: [
+    /^(?!.*abdominal).*(bike|bicicleta|spinning|ergometric)/,
+    'Bicicleta ergométrica',
+  ],
 }
 
 // variações que são outro movimento (não podem mostrar o vídeo da família)

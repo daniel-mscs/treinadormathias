@@ -88,7 +88,7 @@ Login do painel: **5 toques no logo** (topo ou rodapé) ou `#/painel`. No primei
 - Ligar o app no Supabase (ver "Banco").
 - Foto real do Mathias no Sobre (hoje é a capa do terra) e vídeo do app (`public/app-video.mp4`).
 - Dados reais: CREF, cidade, Instagram, preços. Tirar os botões de demonstração da entrada do aluno quando for pro ar.
-- Exercícios: feitos com os GIFs da Gym visual (24 principais + 453 no catálogo, ver `ESTADO-EXERCICIOS.md`). Falta só o cardio (não tem no pacote) e regravar o vídeo do celular do site com o boneco (hoje mostra o ator).
+- Exercícios: feitos com os GIFs da Gym visual (24 principais + 453 no catálogo, ver `ESTADO-EXERCICIOS.md`). Esteira e bike feitas no Flow. Falta regravar o vídeo do celular do site com o boneco (hoje mostra o ator).
 - Antes e depois no site: fotos reais de alunos com autorização (o Mathias manda).
 
 ## Dieta (04/12/2026)
