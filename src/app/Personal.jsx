@@ -303,10 +303,26 @@ function Site() {
             <Pulsa texto="ZIEGLER" className="pt-cor" />
           </h2>
           <p className="pt-txt" data-sobe>
-            Personal trainer focado em força e composição corporal. Treino
-            baseado em ciência, explicado sem complicar, e acompanhado de perto
-            até virar hábito.
+            Mais de 10 anos como personal trainer e multicampeão no levantamento
+            de peso (powerlifting). Já são mais de 200 alunos com resultados
+            reais, com estratégias de emagrecimento e hipertrofia pensadas pra
+            cada pessoa. Treino baseado em ciência, explicado sem complicar, e
+            acompanhado de perto até virar hábito.
           </p>
+          <div className="pt-numeros" data-sobe>
+            <div>
+              <b>+10</b>
+              <span>anos de experiência</span>
+            </div>
+            <div>
+              <b>+200</b>
+              <span>alunos com resultados reais</span>
+            </div>
+            <div>
+              <b>Multi</b>
+              <span>campeão de powerlifting</span>
+            </div>
+          </div>
           <ul className="pt-lista" data-sobe>
             <li>
               <Check size={16} /> Bacharel em Educação Física
@@ -315,6 +331,9 @@ function Site() {
             <li>
               <Check size={16} /> Presencial
               {cfg.cidade ? ` em ${cfg.cidade}` : ''} e consultoria online
+            </li>
+            <li>
+              <Check size={16} /> Estratégias para emagrecimento e hipertrofia
             </li>
             <li>
               <Check size={16} /> Treino e dieta no mesmo plano

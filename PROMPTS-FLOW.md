@@ -289,31 +289,41 @@ Conferir na 4: braços esticados em cima da cabeça, costas no encosto.
 
 ### `legpress` · Leg press 45
 
-Imagem 1, com a imagem do ator como referência:
+Aqui a ordem é invertida: editando, a IA não desce a plataforma e a perna quase não dobra. Então a **imagem 1 é a perna dobrada** (gerada da referência do ator) e as edições vão esticando. Manda com os nomes de sempre (1 a 4), que eu inverto na montagem.
+
+Se mesmo assim o joelho sair esticado, usa **duas referências** na imagem 1: o ator e o manequim de pose `referencias/legpress-pose-baixo.png` (desenho cinza na posição certa). Acrescenta no começo do prompt da imagem 1:
 
 ```
-The same man from the reference image: same face, hair, beard, body and outfit (black fitted t-shirt, charcoal shorts, white socks, black shoes). Left side profile view, camera at hip height. Seated in a 45 degree leg press machine, back and hips flat on the backrest, feet flat on the platform shoulder width apart, legs extended with the knees softly unlocked (slight bend), hands on the side handles. Dark modern gym, black rubber floor, soft warm key light, full body and equipment centered in frame with space around, 16:9, photorealistic, sharp, correct anatomy and five fingers on each hand, no logos, no text.
+Use the first reference image for the man (face, body, outfit). Use the second reference image ONLY for the body pose and the machine angle: copy exactly the bent legs, the knee angle and the position of the feet on the platform. Ignore its flat gray colors and drawing style; the result is a real photo.
+```
+
+Pra imagem 4, se a edição não esticar, o mesmo com `referencias/legpress-pose-cima.png`.
+
+Imagem 1 (perna dobrada, fim da descida), com a imagem do ator como referência:
+
+```
+The same man from the reference image: same face, hair, beard, body and outfit (black fitted t-shirt, charcoal shorts, white socks, black shoes). Left side profile view, camera at hip height, the whole machine visible. He is seated in a 45 degree leg press machine, back and hips flat on the reclined backrest, hands on the side handles. BOTTOM of the leg press: the sliding foot platform has come down the diagonal rails close to him, his knees are deeply bent at a sharp 90 degree angle, his thighs come close to his chest and stomach, knees in line with the feet (not caving in), feet flat on the platform shoulder width apart with the heels down, lower back still pressed on the pad. Dark modern gym, black rubber floor, soft warm key light, full body and machine centered in frame with space around, 16:9, photorealistic, sharp, correct anatomy and five fingers on each hand, no logos, no text.
 ```
 
 Imagem 2, editando a 1:
 
 ```
-Edit this exact image. Keep everything identical: the same man, outfit, equipment, weights, camera angle, framing, lighting and background. Change ONLY his body position and the part of the equipment he moves: he is ONE THIRD of the way through this movement, starting from the position in this image: he bends his knees lowering the platform until the knees reach about 90 degrees. He is only one third of the way, still far from the end position. Correct form, the same posture as a perfect repetition. Photorealistic, correct anatomy, five fingers on each hand, no text, no logos.
+Edit this exact image. Keep everything identical: the same man, outfit, machine, camera angle, framing, lighting and background. Change ONLY his legs and the position of the sliding foot platform along the rails: he pushes the platform a little up the rails, knees now bent about 110 degrees, thighs moving away from the chest. Back and hips still flat on the pad, feet flat on the platform. Photorealistic, correct anatomy, five fingers on each hand, no text, no logos.
 ```
 
 Imagem 3, editando a 1:
 
 ```
-Edit this exact image. Keep everything identical: the same man, outfit, equipment, weights, camera angle, framing, lighting and background. Change ONLY his body position and the part of the equipment he moves: he is TWO THIRDS of the way through this movement, starting from the position in this image: he bends his knees lowering the platform until the knees reach about 90 degrees. He is close to the end position but not there yet. Correct form, the same posture as a perfect repetition. Photorealistic, correct anatomy, five fingers on each hand, no text, no logos.
+Edit this exact image. Keep everything identical: the same man, outfit, machine, camera angle, framing, lighting and background. Change ONLY his legs and the position of the sliding foot platform along the rails: he pushes the platform further up the rails, knees now bent about 140 degrees, legs mostly extended. Back and hips still flat on the pad, feet flat on the platform. Photorealistic, correct anatomy, five fingers on each hand, no text, no logos.
 ```
 
 Imagem 4, editando a 1:
 
 ```
-Edit this exact image. Keep everything identical: the same man, outfit, equipment, weights, camera angle, framing, lighting and background. Change ONLY his body position and the part of the equipment he moves: he is now at the END of the movement. Platform lowered: knees bent about 90 degrees, thighs coming toward the chest, lower back and hips still flat on the backrest, feet flat on the platform with heels down. The lower back and hips stay on the pad, the feet do not slide, the machine keeps the same rigid shape. Photorealistic, correct anatomy, five fingers on each hand, no text, no logos.
+Edit this exact image. Keep everything identical: the same man, outfit, machine, camera angle, framing, lighting and background. Change ONLY his legs and the position of the sliding foot platform along the rails: he has pushed the platform all the way up the rails, legs fully extended with the knees softly unlocked (a very slight bend, not locked straight). Back and hips still flat on the pad, feet flat on the platform. Photorealistic, correct anatomy, five fingers on each hand, no text, no logos.
 ```
 
-Conferir na 4: joelho em 90 graus, lombar colada no encosto, pé inteiro na plataforma.
+Conferir: na 1 o joelho em 90 graus com a coxa perto do peito; na 4 a perna quase reta; em todas a lombar colada no encosto e a máquina igual.
 
 ### `stiff` · Stiff / terra romeno
 

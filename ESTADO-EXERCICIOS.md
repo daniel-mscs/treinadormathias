@@ -68,9 +68,11 @@ Os dois scripts geram `public/ex/<chave>.mp4` (540x540, ~300 KB) e `public/ex/<c
 | Puxada frente      | `puxada`      | pronto (4 imagens, 04/12)                                                                                                                |
 | Desenvolvimento    | `desenvolvimento` | pronto (4 imagens, 04/12)                                                                                                            |
 
+**Leg press (`legpress`): deixado pra depois (04/12).** O Flow sempre gera a perna esticada: nem a edição, nem a ordem invertida, nem o manequim de pose (`referencias/legpress-pose-*.png`) funcionaram, e com o manequim o fundo mudou. Ideias pra quando voltar: tentar no ChatGPT com o ator + manequim, ou trocar pelo leg press horizontal (sentado), que a IA pode conhecer melhor. Até lá o app mostra o boneco animado.
+
 Faltam (prompts das 4 imagens prontos no `PROMPTS-FLOW.md`, seções 3 e 4):
 
-- **Base:** legpress, stiff, afundo, rosca, triceps, goblet, extensora, flexora, abducao, panturrilha, flexao, abdominal, remadaUni, barrafixa, prancha (imagem parada), cardio (imagem parada).
+- **Base:** stiff, afundo, rosca, triceps, goblet, extensora, flexora, abducao, panturrilha, flexao, abdominal, remadaUni, barrafixa, prancha (imagem parada), cardio (imagem parada).
 - **Variações:** desenvolvimentoBarra, desenvolvimentoMaquina, supinoHalter, supinoInclinado, supinoMaquina, crucifixo, voador, agachamentoSmith, hack, bulgaro, terraSumo, stiffHalter, mesaFlexora, pelvicaMaquina, remadaBaixa, remadaMaquina, puxadaTriangulo, elevacaoFrontal, elevacaoPolia, roscaMartelo, roscaPolia, roscaHalter, tricepsCorda, tricepsFrances, tricepsTesta, panturrilhaSentado, aducao.
 
 Prancha e esteira são uma imagem só (`prancha-1.png`, `cardio-1.png`): o `quadros.sh` faz o vídeo parado.
@@ -78,3 +80,5 @@ Prancha e esteira são uma imagem só (`prancha-1.png`, `cardio-1.png`): o `quad
 Quando o Flow não consegue gerar o meio do movimento (só começo e fim), dá pra fazer com 2 imagens e transição curta: `PARA=0.7 FUNDE=0.15 bash scripts/quadros.sh pasta chave`. Com a transição normal (0.3) aparecem as duas posições sobrepostas. Interpolação de movimento do ffmpeg (`minterpolate`) foi testada e também sai com fantasma.
 
 Cache: o endereço de cada vídeo leva uma versão tirada do conteúdo do arquivo (`/ex/supino.mp4?v=...`, plugin `ex-versoes` no `vite.config.js`). Substituiu o mp4/webp e fez build, o aluno já vê o novo. Antes disso o vídeo trocado só aparecia depois de 24 h, e a capa nunca (o service worker guardava).
+
+Ordem invertida: quando a edição não consegue chegar no fim do movimento (leg press: a IA não desce a plataforma), a imagem 1 é gerada já no fim (posição difícil, direto da referência do ator) e as edições voltam pro começo. Na montagem, renomear ao contrário (1 vira 4) antes do `quadros.sh`. No `PROMPTS-FLOW.md` o exercício avisa quando é assim.
