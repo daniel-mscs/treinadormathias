@@ -389,6 +389,7 @@ export const VIDEOS = [
   'remada',
   'elevacao',
   'pelvica',
+  'puxada',
 ]
 export const VIDEO_TERRA = 'video:terra'
 export const ehVideo = (f) => String(f || '').startsWith('video:')
