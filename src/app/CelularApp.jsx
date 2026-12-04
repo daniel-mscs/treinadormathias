@@ -104,7 +104,7 @@ export default function CelularApp() {
                   playsInline
                   autoPlay
                   preload="metadata"
-                  aria-label="Vídeo da área do aluno: treino guiado, dieta, peso e medidas"
+                  aria-label="Vídeo da área do aluno: treino guiado, peso e medidas"
                   onCanPlay={() => setVideo(true)}
                   onError={() => setVideo(false)}
                 />
