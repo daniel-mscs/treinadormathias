@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Check, Link2, Sparkles, Upload, X } from 'lucide-react'
+import { Check, Link2, Search, Sparkles, Upload, X } from 'lucide-react'
+import VERSAO from 'virtual:ex-versoes'
+import { CATALOGO } from './catalogo'
 import Gif from './Gif'
 import {
   MOVIMENTOS,
@@ -9,14 +11,23 @@ import {
   nomeFonte,
 } from './movimentos'
 
-// Escolher o GIF de referência de um exercício (painel do personal):
-// automático pelo nome, um da biblioteca, o vídeo real do terra,
-// um link de GIF ou um arquivo enviado do computador/celular.
+// Escolher o exercício e o GIF de referência (painel do personal):
+// automático pelo nome, um dos principais, um do catálogo (menos usados,
+// por grupo muscular e com busca), um link de GIF ou um arquivo enviado.
+// Escolher da biblioteca preenche o nome do exercício se ele estiver vazio.
 const LIMITE = 1.5 * 1024 * 1024
+
+const sem = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
 
 export default function EscolheGif({ ex, escolhe, fecha }) {
   const [link, setLink] = useState(/^https?:/.test(ex.gif || '') ? ex.gif : '')
   const [erro, setErro] = useState('')
+  const [busca, setBusca] = useState('')
   const atual = ex.gif || ''
   const auto = achaMovimento(ex.nome)
 
@@ -26,8 +37,8 @@ export default function EscolheGif({ ex, escolhe, fecha }) {
     return () => removeEventListener('keydown', esc)
   }, [fecha])
 
-  const usa = (g) => {
-    escolhe(g)
+  const usa = (g, nome) => {
+    escolhe(g, nome)
     fecha()
   }
   function arquivo(e) {
@@ -42,23 +53,27 @@ export default function EscolheGif({ ex, escolhe, fecha }) {
     r.readAsDataURL(f)
   }
 
-  const opcoes = [
-    ...VIDEOS.map((k) => ['video:' + k, nomeFonte('video:' + k) + ' · vídeo']),
-    ...Object.entries(MOVIMENTOS).map(([k, m]) => [k, m.nome + ' · animação']),
+  // principais: os vídeos de VIDEOS e o cardio (boneco desenhado)
+  const principais = [
+    ...VIDEOS.map((k) => ['video:' + k, nomeFonte('video:' + k)]),
+    ['cardio', MOVIMENTOS.cardio.nome],
   ]
+  const q = sem(busca)
+  const achados = CATALOGO.filter((e) => !q || sem(e.nome).includes(q))
+  const grupos = [...new Set(achados.map((e) => e.grupo))]
 
   return (
     <div
       className="pn-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Escolher GIF"
+      aria-label="Escolher exercício"
       onMouseDown={(e) => e.target === e.currentTarget && fecha()}
     >
       <div className="pn-modal__caixa" data-lenis-prevent>
         <div className="pn-modal__cab">
           <div>
-            <h2>GIF de referência</h2>
+            <h2>Escolher exercício</h2>
             <small>{ex.nome || 'Exercício sem nome'}</small>
           </div>
           <button className="pn-icone" onClick={fecha} aria-label="Fechar">
@@ -83,19 +98,58 @@ export default function EscolheGif({ ex, escolhe, fecha }) {
           {!atual && <Check size={18} />}
         </button>
 
-        <h3>Biblioteca</h3>
+        <h3>Exercícios principais</h3>
         <div className="pn-gifs">
-          {opcoes.map(([k, nome]) => (
+          {principais.map(([k, nome]) => (
             <button
               key={k}
               className={atual === k ? 'on' : ''}
-              onClick={() => usa(k)}
+              onClick={() => usa(k, nome)}
             >
               <Gif fonte={k} rotulo={nome} />
               <small>{nome}</small>
             </button>
           ))}
         </div>
+
+        <h3>Mais exercícios ({CATALOGO.length})</h3>
+        <label className="pn-busca">
+          <Search size={16} />
+          <input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar: rosca martelo, crucifixo, hack..."
+            aria-label="Buscar exercício"
+          />
+        </label>
+        {grupos.map((g) => (
+          <div key={g} className="pn-catgrupo">
+            <h4>{g}</h4>
+            <div className="pn-gifs">
+              {achados
+                .filter((e) => e.grupo === g)
+                .map((e) => (
+                  <button
+                    key={e.k}
+                    className={atual === 'video:' + e.k ? 'on' : ''}
+                    onClick={() => usa('video:' + e.k, e.nome)}
+                  >
+                    <span className="gif">
+                      <img
+                        src={`/ex/${e.k}.webp?v=${VERSAO[e.k] || 1}`}
+                        alt=""
+                        loading="lazy"
+                      />
+                    </span>
+                    <small>{e.nome}</small>
+                  </button>
+                ))}
+            </div>
+          </div>
+        ))}
+        {!achados.length && (
+          <p className="pn-vazio">Nenhum exercício com esse nome.</p>
+        )}
 
         <h3>Seu próprio GIF</h3>
         <form

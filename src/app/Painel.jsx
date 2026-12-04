@@ -38,7 +38,17 @@ import Rolagem from './Rolagem'
 import Gif from './Gif'
 import EscolheGif from './EscolheGif'
 import { TECNICAS, grupos, nomeGrupo } from './Guiado'
-import { fonteGif } from './movimentos'
+import { MOVIMENTOS, VIDEOS, fonteGif, nomeFonte } from './movimentos'
+import { CATALOGO } from './catalogo'
+
+// nomes pra sugerir no campo do exercício
+const NOMES_EX = [
+  ...new Set([
+    ...VIDEOS.map((k) => nomeFonte('video:' + k)),
+    MOVIMENTOS.cardio.nome,
+    ...CATALOGO.map((e) => e.nome),
+  ]),
+]
 import {
   MODALIDADES,
   OBJETIVOS,
@@ -646,6 +656,7 @@ function EditaTreino({ aluno }) {
                       value={e.nome}
                       onChange={(ev) => me('nome')(ev.target.value)}
                       placeholder="Exercício"
+                      list="pn-nomes-ex"
                     />
                     <input
                       aria-label="Séries"
@@ -748,10 +759,25 @@ function EditaTreino({ aluno }) {
           >
             <Plus size={16} /> Exercício
           </button>
+          {/* sugestões ao digitar: principais primeiro, depois o catálogo */}
+          <datalist id="pn-nomes-ex">
+            {NOMES_EX.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
           {gifDe !== null && t.exercicios[gifDe] && (
             <EscolheGif
               ex={t.exercicios[gifDe]}
-              escolhe={(g) => m((x) => (x.exercicios[gifDe].gif = g))}
+              escolhe={(g, nome) =>
+                m((x) => {
+                  const ex = x.exercicios[gifDe]
+                  ex.gif = g
+                  // troca o nome se estava vazio ou era de outro da biblioteca
+                  const atual = String(ex.nome || '').trim()
+                  if (nome && (!atual || NOMES_EX.includes(atual)))
+                    ex.nome = nome
+                })
+              }
               fecha={() => setGifDe(null)}
             />
           )}

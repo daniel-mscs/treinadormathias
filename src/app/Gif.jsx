@@ -4,9 +4,9 @@ import {
   CHAO,
   MEDIDAS as M,
   MOVIMENTOS,
-  VIDEOS,
   ehVideo,
   nomeFonte,
+  temVideo,
 } from './movimentos'
 
 // "GIF" do exercício: vídeo real em loop (public/ex), boneco animado
@@ -15,7 +15,7 @@ export default function Gif({ fonte, className = '', rotulo = '' }) {
   const cls = `gif ${className}`
   if (!fonte) return <span className={cls} />
   // vídeo que saiu da biblioteca (ex.: agachamento): mostra o boneco desenhado
-  if (ehVideo(fonte) && !VIDEOS.includes(fonte.slice(6)))
+  if (ehVideo(fonte) && !temVideo(fonte.slice(6)))
     return <Figura chave={fonte.slice(6)} className={cls} rotulo={rotulo} />
   if (ehVideo(fonte)) {
     // vídeo real do exercício (loop quadrado, sem som)

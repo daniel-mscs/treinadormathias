@@ -1251,6 +1251,42 @@ label.pn-form {
 .pn-enviar {
   cursor: pointer;
 }
+.pn-busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid #ffffff1f;
+  background: #16171b;
+  color: var(--pt-suave);
+}
+.pn-busca input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.pn-catgrupo h4 {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  color: var(--pt-suave);
+}
+.pn-gifs .gif img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #fff;
+}
+.pn-vazio {
+  color: var(--pt-suave);
+}
 .pn-gifatual {
   display: flex;
   align-items: center;

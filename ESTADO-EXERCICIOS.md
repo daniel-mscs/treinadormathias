@@ -110,3 +110,11 @@ O Daniel decidiu: não usa mais o ator gerado por IA nos exercícios. PROMPTS-FL
 Pacote completo (04/12/2026): o Daniel mandou o .rar com todos os GIFs (481 arquivos, pastas por grupo muscular). Não fica no repo (318 MB); está com ele.
 Entraram animados: supino (Supino barra), puxada (Puxada alta tradicional), pelvica (Elevação pélvica, masculino no chão com anilha), flexora (Cadeira flexora), panturrilha (Panturrilha em pé máquina), agachamento (Agachamento frontal 02: o pacote não tem agachamento livre com barra nas costas), flexao (plyometric-push-ups, quadros 0 e 6 = flexão comum).
 Todos os 24 exercícios estão com o boneco. Só cardio fica com o boneco desenhado do app.
+
+## Catálogo: exercícios menos usados (04/12/2026)
+
+O Daniel confirmou que a licença do pacote cobre o app do Mathias.
+- `scripts/catalogo.py "/caminho/gif exercicios"` converte o pacote inteiro: 453 exercícios em `public/ex/x/<chave>.mp4` + `.webp` (uns 20 MB) e gera `src/app/catalogo.js` (nome e grupo muscular). Não editar o catalogo.js à mão: muda o nome em `NOMES`/`TROCAS` no script e roda de novo (só converte o que mudou; apagar os arquivos órfãos de `public/ex/x` depois).
+- Ficam de fora os GIFs que já são principais (lista `FORA` no script) e os 2 arquivos que vieram corrompidos no .rar (Elevação lateral 01, Panturrilha com halteres).
+- Poses: quadros parados do GIF (1 s) ou um a cada 6; animação de verdade (36 a 60 quadros) é convertida direto.
+- Painel, "Escolher exercício": principais em cima (VIDEOS + cardio), embaixo "Mais exercícios" por grupo muscular com busca. Escolher preenche o nome do exercício (se estava vazio ou era nome da biblioteca). O campo do nome sugere todos ao digitar, e nome igual ao do catálogo já puxa o vídeo certo.
