@@ -7,6 +7,8 @@
 // Segmentos: t (tronco, do quadril ao ombro), th/sh (coxa e canela da perna da
 // frente), th2/sh2 (perna de trás), ua/fa (braço e antebraço), ua2/fa2 (braço de trás).
 // Âncora: pé (tornozelo fixo no chão) ou quadril (posição dada na pose).
+import { CATALOGO } from './catalogo'
+
 export const MEDIDAS = { T: 50, UA: 25, FA: 24, TH: 36, SH: 36, CAB: 9 }
 export const CHAO = 172
 
@@ -409,9 +411,12 @@ export const VIDEOS = [
 ]
 export const VIDEO_TERRA = 'video:terra'
 export const ehVideo = (f) => String(f || '').startsWith('video:')
+// exercícios do catálogo (menos usados), por chave: x/<nome>
+const DO_CATALOGO = Object.fromEntries(CATALOGO.map((e) => [e.k, e]))
+export const temVideo = (k) => VIDEOS.includes(k) || !!DO_CATALOGO[k]
 export const nomeFonte = (f) => {
   const k = ehVideo(f) ? f.slice(6) : f
-  return MOVIMENTOS[k]?.nome || VARIANTES[k]?.[1] || ''
+  return MOVIMENTOS[k]?.nome || VARIANTES[k]?.[1] || DO_CATALOGO[k]?.nome || ''
 }
 
 // acha o movimento pelo nome do exercício (o personal pode trocar à mão)
@@ -513,8 +518,12 @@ const MOVIMENTO_PROPRIO = [
   'aducao',
 ]
 
+// nome igual ao de um exercício do catálogo: usa o vídeo dele
+const POR_NOME = Object.fromEntries(CATALOGO.map((e) => [limpa(e.nome), e.k]))
+
 export function achaMovimento(nome) {
   const n = limpa(nome)
+  if (POR_NOME[n.trim()]) return 'video:' + POR_NOME[n.trim()]
   for (const [k, [re]] of Object.entries(VARIANTES))
     if (re.test(n)) {
       if (VIDEOS.includes(k)) return 'video:' + k

@@ -4,7 +4,7 @@ Cliente da Nukze (Daniel). Site + painel do personal + área do aluno (PWA), num
 
 - Estado completo e histórico: `ESTADO.md`. Prompts das 4 imagens de cada exercício (Google Flow): `PROMPTS-FLOW.md`; estado dos exercícios: `ESTADO-EXERCICIOS.md`.
 - Código em `src/app/`. Entrada `src/main.jsx`. Arquivos públicos em `public/` (quadros do terra em `public/terra`, vídeos dos exercícios em `public/ex`).
-- Vídeos dos exercícios: `bash scripts/quadros.sh pasta chave` (4 imagens) ou `scripts/exercicio.sh` (vídeo). Ver `ESTADO-EXERCICIOS.md`.
+- Exercícios: boneco 3D dos GIFs da Gym visual (pacote do Daniel). Principais em `VIDEOS` (`public/ex`), catálogo dos menos usados em `public/ex/x` gerado por `scripts/catalogo.py`. Vídeos antigos do ator: `bash scripts/quadros.sh pasta chave` (4 imagens) ou `scripts/exercicio.sh` (vídeo). Ver `ESTADO-EXERCICIOS.md`.
 
 ## Regras
 

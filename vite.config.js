@@ -15,7 +15,11 @@ function versoesEx() {
       if (s !== '\0' + id) return null
       const pasta = 'public/ex'
       const h = {}
-      for (const f of readdirSync(pasta).sort()) {
+      // principais em public/ex, catálogo em public/ex/x
+      const arqs = readdirSync(pasta, { recursive: true })
+        .map(String)
+        .sort()
+      for (const f of arqs) {
         const k = f.replace(/\.(mp4|webp)$/, '')
         if (k === f) continue
         h[k] = h[k] || createHash('sha1')
