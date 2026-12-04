@@ -32,8 +32,23 @@ export function segundos(txt) {
   if (mmss) return +mmss[1] * 60 + +mmss[2]
   const n = parseFloat(s)
   if (isNaN(n)) return 60
-  return /min/.test(s) ? Math.round(n * 60) : Math.round(n)
+  if (/min/.test(s)) return Math.round(n * 60)
+  // só o número (escrito antes de ter a unidade): até 5 é minuto
+  if (/^\s*[\d.]+\s*$/.test(s) && n <= 5) return Math.round(n * 60)
+  return Math.round(n)
 }
+// descanso pra mostrar: "90 s", "2 min", "1 min 30 s"
+export function textoDescanso(txt) {
+  const t = segundos(txt)
+  if (!t) return ''
+  if (t < 60) return `${t} s`
+  const m = Math.floor(t / 60)
+  const r = t % 60
+  return r ? `${m} min ${r} s` : `${m} min`
+}
+// carga só com número vira "100 kg"
+export const textoCarga = (c) =>
+  /^\s*\d+([.,]\d+)?\s*$/.test(String(c ?? '')) ? `${String(c).trim()} kg` : c
 // Técnicas avançadas (o personal escolhe no painel) e o que o aluno faz
 export const TECNICAS = {
   '': ['Normal', ''],
@@ -423,7 +438,7 @@ export default function Guiado({ aluno, treino, fecha }) {
               </div>
               <div>
                 <small>Carga</small>
-                <b>{passo.carga || '-'}</b>
+                <b>{textoCarga(passo.carga) || '-'}</b>
               </div>
               <div>
                 <small>Descanso</small>
