@@ -607,7 +607,7 @@ label.pn-form {
 }
 .pn-ex {
   display: grid;
-  grid-template-columns: 60px 2fr 0.6fr 0.8fr 0.9fr 0.8fr 1.6fr 168px;
+  grid-template-columns: 60px 2fr 0.6fr 0.8fr 0.9fr 1.2fr 1.6fr 168px;
   gap: 6px;
   align-items: center;
 }
@@ -626,30 +626,97 @@ label.pn-form {
   display: flex;
   gap: 4px;
 }
+/* campos do exercício: no PC o nome de cada um fica no cabeçalho */
+.pn-campo {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.pn-campo small {
+  display: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pt-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pn-desc {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+.pn .pn-desc input {
+  flex: 1;
+  min-width: 0;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.pn-desc select {
+  flex: none;
+  width: auto;
+  padding: 9px 6px;
+  font-size: 14px;
+}
 @media (max-width: 899px) {
   .pn-ex--cab {
     display: none;
   }
+  /* celular: nome em cima, GIF ao lado de séries/reps/carga/descanso,
+     dica e botões embaixo; cada campo com o nome dele */
   .pn-ex {
-    grid-template-columns: 72px repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas:
+      'nome nome nome nome nome nome'
+      'gif gif ser ser rep rep'
+      'gif gif car car des des'
+      'obs obs obs obs obs obs'
+      'aco aco aco aco aco aco';
+    gap: 10px 8px;
     padding: 12px;
     border-radius: 12px;
     background: #16171b80;
     border: 1px solid #ffffff0f;
   }
-  .pn-ex__gif {
-    grid-row: 1 / 4;
-    grid-column: 1;
-    width: 72px;
-    align-self: start;
+  .pn-campo small {
+    display: block;
   }
-  .pn-ex input:nth-child(2),
-  .pn-ex input:nth-child(7) {
-    grid-column: 2 / -1;
+  .pn-campo--nome {
+    grid-area: nome;
+  }
+  .pn-campo--series {
+    grid-area: ser;
+  }
+  .pn-campo--reps {
+    grid-area: rep;
+  }
+  .pn-campo--carga {
+    grid-area: car;
+  }
+  .pn-campo--desc {
+    grid-area: des;
+  }
+  .pn-campo--obs {
+    grid-area: obs;
+  }
+  .pn-ex .pn-ex__gif {
+    grid-area: gif;
+    width: 100%;
+    max-width: 96px;
+    justify-self: center;
+    align-self: center;
   }
   .pn-ex__acoes {
-    grid-column: 1 / -1;
+    grid-area: aco;
     justify-content: flex-end;
+  }
+  .pn .pn-desc select {
+    flex: 0 0 50px;
+    width: 50px;
+    padding: 0 4px;
+    font-size: 16px;
+    text-align: center;
+    appearance: none;
+    -webkit-appearance: none;
   }
 }
 
@@ -883,6 +950,21 @@ label.pn-form {
 }
 .pa-ola .pulsa {
   white-space: normal;
+}
+/* frase do dia e contagem pro fim do ano, embaixo da saudação */
+.pa-frase {
+  margin: -6px 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--pt-txt);
+  max-width: 560px;
+}
+.pa-fimano {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pn-cor);
 }
 .pa-abas {
   position: sticky;
@@ -3217,6 +3299,24 @@ td.ruim {
     padding: 10px 6px;
     font-size: 13px;
     gap: 5px;
+  }
+}
+
+/* painel, abas do aluno no celular/tablet: 2 linhas de 3, sem arrastar */
+@media (max-width: 899px) {
+  .pn-abas--aluno {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+  .pn-abas--aluno button {
+    justify-content: center;
+    padding: 10px 6px;
+    font-size: 13px;
+    gap: 5px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
   }
 }
 

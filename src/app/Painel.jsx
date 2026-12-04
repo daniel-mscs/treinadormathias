@@ -37,7 +37,7 @@ import Marca from './Marca'
 import Rolagem from './Rolagem'
 import Gif from './Gif'
 import EscolheGif from './EscolheGif'
-import { TECNICAS, grupos, nomeGrupo } from './Guiado'
+import { TECNICAS, grupos, nomeGrupo, segundos } from './Guiado'
 import { MOVIMENTOS, VIDEOS, fonteGif, nomeFonte } from './movimentos'
 import { CATALOGO } from './catalogo'
 
@@ -496,7 +496,7 @@ function Aluno({ aluno, volta }) {
         </div>
       </div>
       <ResumoCorpo aluno={aluno} />
-      <div className="pn-abas" role="tablist">
+      <div className="pn-abas pn-abas--aluno" role="tablist">
         {ABAS.map(([k, I, t]) => (
           <button
             key={k}
@@ -656,40 +656,53 @@ function EditaTreino({ aluno }) {
                     >
                       <Gif fonte={fonteGif(e)} rotulo={e.nome} />
                     </button>
-                    <input
-                      aria-label="Exercício"
-                      value={e.nome}
-                      onChange={(ev) => me('nome')(ev.target.value)}
-                      placeholder="Exercício"
-                      list="pn-nomes-ex"
-                    />
-                    <input
-                      aria-label="Séries"
-                      value={e.series}
-                      onChange={(ev) => me('series')(ev.target.value)}
-                      inputMode="numeric"
-                    />
-                    <input
-                      aria-label="Repetições"
-                      value={e.reps}
-                      onChange={(ev) => me('reps')(ev.target.value)}
-                    />
-                    <input
-                      aria-label="Carga"
-                      value={e.carga}
-                      onChange={(ev) => me('carga')(ev.target.value)}
-                    />
-                    <input
-                      aria-label="Descanso"
-                      value={e.descanso}
-                      onChange={(ev) => me('descanso')(ev.target.value)}
-                    />
-                    <input
-                      aria-label="Observação"
-                      value={e.obs}
-                      onChange={(ev) => me('obs')(ev.target.value)}
-                      placeholder="Dica de execução"
-                    />
+                    <label className="pn-campo pn-campo--nome">
+                      <small>Exercício</small>
+                      <input
+                        value={e.nome}
+                        onChange={(ev) => me('nome')(ev.target.value)}
+                        placeholder="Nome do exercício"
+                        list="pn-nomes-ex"
+                      />
+                    </label>
+                    <label className="pn-campo pn-campo--series">
+                      <small>Séries</small>
+                      <input
+                        value={e.series}
+                        onChange={(ev) => me('series')(ev.target.value)}
+                        inputMode="numeric"
+                        placeholder="3"
+                      />
+                    </label>
+                    <label className="pn-campo pn-campo--reps">
+                      <small>Repetições</small>
+                      <input
+                        value={e.reps}
+                        onChange={(ev) => me('reps')(ev.target.value)}
+                        placeholder="10-12"
+                      />
+                    </label>
+                    <label className="pn-campo pn-campo--carga">
+                      <small>Carga (kg)</small>
+                      <input
+                        value={e.carga}
+                        onChange={(ev) => me('carga')(ev.target.value)}
+                        inputMode="decimal"
+                        placeholder="20"
+                      />
+                    </label>
+                    <div className="pn-campo pn-campo--desc">
+                      <small>Descanso</small>
+                      <CampoDescanso valor={e.descanso} muda={me('descanso')} />
+                    </div>
+                    <label className="pn-campo pn-campo--obs">
+                      <small>Dica de execução</small>
+                      <input
+                        value={e.obs}
+                        onChange={(ev) => me('obs')(ev.target.value)}
+                        placeholder="Ex.: desça devagar, 3 s"
+                      />
+                    </label>
                     <span className="pn-ex__acoes">
                       <button
                         className={`pn-icone ${aberto === e.id ? 'on' : ''} ${e.tecnica || e.junta || +e.aquec?.series ? 'tem' : ''}`}
@@ -789,6 +802,40 @@ function EditaTreino({ aluno }) {
         </>
       )}
     </section>
+  )
+}
+
+// descanso com unidade: número + seg/min (grava "90 s" ou "2 min")
+function partesDescanso(txt) {
+  const s = String(txt || '').toLowerCase()
+  if (!s.trim()) return ['', 's']
+  if (/\d:\d/.test(s)) return [String(segundos(s)), 's'] // "1:30"
+  const n = (s.match(/\d+/) || [''])[0]
+  // "2 min", ou só o número antigo até 5 (era minuto)
+  const min = /min/.test(s) || (/^\s*\d+\s*$/.test(s) && +n <= 5)
+  return [n, min ? 'min' : 's']
+}
+function CampoDescanso({ valor, muda }) {
+  const [n, u] = partesDescanso(valor)
+  const grava = (nn, uu) => muda(String(nn).trim() ? `${nn} ${uu}` : '')
+  return (
+    <span className="pn-desc">
+      <input
+        aria-label="Tempo de descanso"
+        value={n}
+        onChange={(ev) => grava(ev.target.value.replace(/[^\d]/g, ''), u)}
+        inputMode="numeric"
+        placeholder="60"
+      />
+      <select
+        aria-label="Unidade do descanso"
+        value={u}
+        onChange={(ev) => grava(n, ev.target.value)}
+      >
+        <option value="s">seg</option>
+        <option value="min">min</option>
+      </select>
+    </span>
   )
 }
 

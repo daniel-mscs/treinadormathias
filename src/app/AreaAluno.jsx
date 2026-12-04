@@ -39,7 +39,13 @@ import { Evolucao, Grafico, MEDIDAS, NovaMedida, ResumoCorpo } from './Comum'
 import Pulsa from './Pulsa'
 import Rolagem from './Rolagem'
 import Gif from './Gif'
-import Guiado, { TECNICAS, grupos, nomeGrupo } from './Guiado'
+import Guiado, {
+  TECNICAS,
+  grupos,
+  nomeGrupo,
+  textoCarga,
+  textoDescanso,
+} from './Guiado'
 import { fonteGif } from './movimentos'
 import { FotosAluno } from './AntesDepois'
 import InstalaApp from './InstalaApp'
@@ -57,6 +63,48 @@ const ABAS = [
 
 // dias desde a última pesagem
 const ultPeso = (a) => [...a.medidas].reverse().find((m) => m.peso)?.data
+
+// saudação pela hora, frase do dia e contagem pro fim do ano
+const saudacao = () => {
+  const h = new Date().getHours()
+  return h < 5
+    ? 'BOA NOITE'
+    : h < 12
+      ? 'BOM DIA'
+      : h < 18
+        ? 'BOA TARDE'
+        : 'BOA NOITE'
+}
+const FRASES = [
+  'Constância vence intensidade. Aparece hoje que o resultado vem.',
+  'Um treino de cada vez. O corpo que você quer é feito de dias comuns.',
+  'Não precisa ser perfeito, precisa ser feito.',
+  'Disciplina é lembrar o que você quer quando a vontade some.',
+  'Cada série conta. Faz a de hoje bem feita.',
+  'O progresso é lento, mas desistir não acelera nada.',
+  'Você não vai se arrepender do treino que fez.',
+  'Hoje é dia de ser 1% melhor que ontem.',
+  'Seu único adversário é quem você era ontem.',
+  'Cansaço passa. O orgulho de ter feito fica.',
+  'Força não vem do que você consegue, vem do que você supera.',
+  'Começa. A motivação aparece no meio do caminho.',
+  'Pequenos passos todo dia levam longe.',
+  'O treino de hoje é o resultado de amanhã.',
+]
+const fraseDoDia = () => {
+  const d = new Date()
+  const dia = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5)
+  return FRASES[dia % FRASES.length]
+}
+function fimDoAno() {
+  const d = new Date()
+  const hojeZero = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  const ultimo = new Date(d.getFullYear(), 11, 31)
+  const n = Math.round((ultimo - hojeZero) / 864e5)
+  if (n === 0) return 'Hoje é o último dia do ano. Fecha com treino!'
+  if (n === 1) return 'Falta 1 dia para terminar o ano.'
+  return `Faltam ${n} dias para terminar o ano.`
+}
 
 export default function AreaAluno({ id }) {
   const loja = useLoja()
@@ -131,8 +179,10 @@ export default function AreaAluno({ id }) {
       </header>
       <main className="pa-meio">
         <h1 className="pa-ola">
-          <Pulsa texto={`OLÁ, ${primeiro.toUpperCase()}`} />
+          <Pulsa texto={`${saudacao()}, ${primeiro.toUpperCase()}`} />
         </h1>
+        <p className="pa-frase">{fraseDoDia()}</p>
+        <p className="pa-fimano">{fimDoAno()}</p>
         <p className="pn-sub">
           {aluno.objetivo} · {aluno.plano || aluno.modalidade}
         </p>
@@ -428,10 +478,11 @@ function Treino({ aluno }) {
                   <b>{e.nome}</b>
                   <span>
                     {e.series} x {e.reps}
-                    {e.carga && ` · ${e.carga}`}
+                    {e.carga && ` · ${textoCarga(e.carga)}`}
                     {noGrupo && gr[gr.length - 1] !== i
                       ? ' · sem descanso, já o próximo'
-                      : e.descanso && ` · descanso ${e.descanso}`}
+                      : e.descanso &&
+                        ` · descanso ${textoDescanso(e.descanso)}`}
                   </span>
                   {e.tecnica && <small>{TECNICAS[e.tecnica]?.[1]}</small>}
                   {e.obs && <small>{e.obs}</small>}
