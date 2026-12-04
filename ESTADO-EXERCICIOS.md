@@ -4,7 +4,7 @@ Atualizado em 04/12/2026. Leia isto primeiro numa conversa nova sobre os exercí
 
 ## O objetivo
 
-Cada exercício do treino do aluno mostra um "GIF" (na verdade um mp4 curto, quadrado, sem som, em loop) com **o mesmo ator** fazendo o movimento certo. Hoje 6 têm vídeo real; o resto mostra um boneco animado até ganhar o seu.
+Cada exercício do treino do aluno mostra um "GIF" (na verdade um mp4 curto, quadrado, sem som, em loop) com **o mesmo ator** fazendo o movimento certo. Hoje 8 têm vídeo real; o resto mostra um boneco animado até ganhar o seu.
 
 O Daniel gera as 4 imagens de cada exercício no Google Flow (ou no GPT) e manda aqui. Aqui a gente: confere o movimento, transforma no GIF do app, registra a chave no código, testa e abre PR.
 
@@ -65,10 +65,12 @@ Os dois scripts geram `public/ex/<chave>.mp4` (540x540, ~300 KB) e `public/ex/<c
 | Elevação lateral   | `elevacao`    | pronto (só a última subida)                                                                                                              |
 | Supino reto        | `supino`      | pronto com 2 imagens (braço esticado e barra no peito; o Flow não gerou o meio). `PARA=0.7 FUNDE=0.15`, transição curta pra não mostrar barra dupla. |
 | Elevação pélvica   | `pelvica`     | pronto (4 imagens, 04/12)                                                                                                                |
+| Puxada frente      | `puxada`      | pronto (4 imagens, 04/12)                                                                                                                |
+| Desenvolvimento    | `desenvolvimento` | pronto (4 imagens, 04/12)                                                                                                            |
 
 Faltam (prompts das 4 imagens prontos no `PROMPTS-FLOW.md`, seções 3 e 4):
 
-- **Base:** puxada, desenvolvimento, legpress, stiff, afundo, rosca, triceps, goblet, extensora, flexora, abducao, panturrilha, flexao, abdominal, remadaUni, barrafixa, prancha (imagem parada), cardio (imagem parada).
+- **Base:** legpress, stiff, afundo, rosca, triceps, goblet, extensora, flexora, abducao, panturrilha, flexao, abdominal, remadaUni, barrafixa, prancha (imagem parada), cardio (imagem parada).
 - **Variações:** desenvolvimentoBarra, desenvolvimentoMaquina, supinoHalter, supinoInclinado, supinoMaquina, crucifixo, voador, agachamentoSmith, hack, bulgaro, terraSumo, stiffHalter, mesaFlexora, pelvicaMaquina, remadaBaixa, remadaMaquina, puxadaTriangulo, elevacaoFrontal, elevacaoPolia, roscaMartelo, roscaPolia, roscaHalter, tricepsCorda, tricepsFrances, tricepsTesta, panturrilhaSentado, aducao.
 
 Prancha e esteira são uma imagem só (`prancha-1.png`, `cardio-1.png`): o `quadros.sh` faz o vídeo parado.
