@@ -2,7 +2,7 @@
 // (fotos dos alunos no R2). A Cloudflare roda "npm run build" antes.
 // Variáveis no painel da Cloudflare (Settings):
 //  - Build:   VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY (o site)
-//  - Runtime: SUPABASE_URL e SUPABASE_ANON_KEY (o worker das fotos)
+//  (o worker das fotos pega as mesmas no build: scripts/config-worker.mjs)
 {
   "name": "treinadormathias",
   "compatibility_date": "2026-11-19",
