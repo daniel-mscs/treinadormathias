@@ -82,3 +82,13 @@ Quando o Flow não consegue gerar o meio do movimento (só começo e fim), dá p
 Cache: o endereço de cada vídeo leva uma versão tirada do conteúdo do arquivo (`/ex/supino.mp4?v=...`, plugin `ex-versoes` no `vite.config.js`). Substituiu o mp4/webp e fez build, o aluno já vê o novo. Antes disso o vídeo trocado só aparecia depois de 24 h, e a capa nunca (o service worker guardava).
 
 Ordem invertida: quando a edição não consegue chegar no fim do movimento (leg press: a IA não desce a plataforma), a imagem 1 é gerada já no fim (posição difícil, direto da referência do ator) e as edições voltam pro começo. Na montagem, renomear ao contrário (1 vira 4) antes do `quadros.sh`. No `PROMPTS-FLOW.md` o exercício avisa quando é assim.
+
+## Teste com os GIFs da Gym visual (04/12/2026)
+
+O Daniel tem um pacote de GIFs comprado (boneco 3D anatômico, músculo em vermelho, mesmo boneco em tudo). Os GIFs têm 360x360 e só uns 12 quadros com transição pronta, então em vez de converter direto eu tiro os quadros limpos (início, fim e, no afundo, a outra perna) e passo no `quadros.sh` com `PARA=0.6 FUNDE=0.5`.
+
+- stiff: quadros 6 (em pé) e 0 (embaixo) do GIF do stiff com barra (masculino)
+- afundo: quadros 0, 6 e 12 do afundo com halteres (troca de perna)
+- rosca: quadros 0 e 6 da rosca direta com barra W
+
+Usar sempre o boneco masculino (o pacote tem os dois). Se o Daniel aprovar, a ideia é trocar os 8 vídeos atuais também, pra não misturar estilo. Falta confirmar se a licença comprada cobre o app de cliente.
