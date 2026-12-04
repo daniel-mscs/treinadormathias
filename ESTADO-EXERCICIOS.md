@@ -6,7 +6,7 @@ Atualizado em 04/12/2026. Leia isto primeiro numa conversa nova sobre os exercí
 
 Cada exercício do treino do aluno mostra um "GIF" (na verdade um mp4 curto, quadrado, sem som, em loop) com **o mesmo ator** fazendo o movimento certo. Hoje 5 têm vídeo real; o resto mostra um boneco animado até ganhar o seu.
 
-O Daniel gera as imagens/vídeos no Google Flow (ou no GPT) e manda aqui. Aqui a gente: confere o movimento, transforma no GIF do app, registra a chave no código, testa e abre PR.
+O Daniel gera as 4 imagens de cada exercício no Google Flow (ou no GPT) e manda aqui. Aqui a gente: confere o movimento, transforma no GIF do app, registra a chave no código, testa e abre PR.
 
 ## Regras
 
@@ -16,11 +16,24 @@ O Daniel gera as imagens/vídeos no Google Flow (ou no GPT) e manda aqui. Aqui a
 - Sem travessão nos textos. Com o Daniel, "tu".
 - Commit em português (Conventional Commits), prettier e `npm run build` antes; push no branch `claude/...`; PR pro main e mandar o link (o merge é do Daniel).
 
-## Os dois jeitos de o Daniel mandar
+## Como o Daniel manda
 
-### 1. Vídeo do Flow (`chave.mp4`)
+### Modelo das 4 imagens (`chave-1.png` a `chave-4.png`), o jeito padrão
 
-Gerado com imagem A (começo) + B (fim) no Frames to Video.
+Desde 04/12/2026 é o jeito de todos os exercícios (o vídeo do Flow errava o movimento). 1 = começo, 2 = um terço, 3 = dois terços, 4 = fim. A 1 sai da referência do ator; a 2, 3 e 4 são **edições da 1** (mesma câmera, fundo e equipamento, só o corpo muda). Os prompts das 4 imagens de cada exercício estão no `PROMPTS-FLOW.md`.
+
+```bash
+bash scripts/quadros.sh pasta chave                 # 1 2 3 4 3 2 1 com transição suave
+PARA=0.6 FUNDE=0.35 bash scripts/quadros.sh pasta chave   # mais lento
+DY=0.3 bash scripts/quadros.sh pasta chave          # imagem em pé
+bash scripts/quadros.sh pasta chave 0.2             # move o corte pro lado
+```
+
+Aceita de 1 a 6 imagens (png, jpg ou webp); com uma só (prancha, esteira) o vídeo fica parado. Antes de rodar, conferir: as 4 com o mesmo enquadramento (se uma saiu deslocada, o vídeo "pula") e o fim do movimento certo (ex.: supino com a barra encostando no peito).
+
+### Vídeo do Flow (`chave.mp4`), jeito antigo
+
+Os 4 primeiros (terra, agachamento, remada, elevação) vieram assim: imagem A (começo) + B (fim) no Frames to Video. Os prompts de vídeo saíram do `PROMPTS-FLOW.md` (estão no histórico do git), mas o script continua aí se o Daniel mandar um vídeo.
 
 ```bash
 bash scripts/exercicio.sh video.mp4 chave            # acha o loop sozinho
@@ -30,19 +43,6 @@ bash scripts/exercicio.sh video.mp4 chave 0.2        # move o corte pro lado (-1
 ```
 
 Usar `VAIVEM` quando o vídeo faz várias repetições diferentes ou a câmera anda: pega só um trecho bom da subida (ou descida) e o script faz a volta. Antes, olhar os quadros (`ffmpeg -ss T -frames:v 1`) pra escolher o trecho certo.
-
-### 2. Modelo das 4 imagens (`chave-1.png` a `chave-4.png`)
-
-Pra quando o Flow erra o movimento no vídeo. 1 = começo, 2 = um terço, 3 = dois terços, 4 = fim. A 1 sai da referência do ator; a 2, 3 e 4 são **edições da 1** (mesma câmera, fundo e equipamento, só o corpo muda). Prompts e o exemplo do supino no `PROMPTS-FLOW.md`, seção "Modelo das 4 imagens".
-
-```bash
-bash scripts/quadros.sh pasta chave                 # 1 2 3 4 3 2 1 com transição suave
-PARA=0.6 FUNDE=0.35 bash scripts/quadros.sh pasta chave   # mais lento
-DY=0.3 bash scripts/quadros.sh pasta chave          # imagem em pé
-bash scripts/quadros.sh pasta chave 0.2             # move o corte pro lado
-```
-
-Aceita de 2 a 6 imagens (png, jpg ou webp). Antes de rodar, conferir: as 4 com o mesmo enquadramento (se uma saiu deslocada, o vídeo "pula") e o fim do movimento certo (ex.: supino com a barra encostando no peito).
 
 Os dois scripts geram `public/ex/<chave>.mp4` (540x540, ~300 KB) e `public/ex/<chave>.webp` (capa). Arquivos que chegam do Daniel: guardar numa pasta da scratchpad, nunca soltos no repo.
 
@@ -63,11 +63,11 @@ Os dois scripts geram `public/ex/<chave>.mp4` (540x540, ~300 KB) e `public/ex/<c
 | Agachamento livre  | `agachamento` | pronto                                                                                                                                   |
 | Remada curvada     | `remada`      | pronto (usa só o final do vídeo; o começo parecia stiff)                                                                                 |
 | Elevação lateral   | `elevacao`    | pronto (só a última subida)                                                                                                              |
-| Supino reto        | `supino`      | **no app, mas ruim**: a barra não encosta no peito. Refazer pelo modelo das 4 imagens (`supino-1..4.png`, prompts prontos). É o próximo. |
+| Supino reto        | `supino`      | **no app, mas ruim**: a barra não encosta no peito. Refazer nas 4 imagens (`supino-1..4.png`, prompts prontos). É o próximo. |
 
-Faltam (prompts prontos no `PROMPTS-FLOW.md`, seções 3 e 4):
+Faltam (prompts das 4 imagens prontos no `PROMPTS-FLOW.md`, seções 3 e 4):
 
 - **Base:** pelvica, puxada, desenvolvimento, legpress, stiff, afundo, rosca, triceps, goblet, extensora, flexora, abducao, panturrilha, flexao, abdominal, remadaUni, barrafixa, prancha (imagem parada), cardio (imagem parada).
 - **Variações:** desenvolvimentoBarra, desenvolvimentoMaquina, supinoHalter, supinoInclinado, supinoMaquina, crucifixo, voador, agachamentoSmith, hack, bulgaro, terraSumo, stiffHalter, mesaFlexora, pelvicaMaquina, remadaBaixa, remadaMaquina, puxadaTriangulo, elevacaoFrontal, elevacaoPolia, roscaMartelo, roscaPolia, roscaHalter, tricepsCorda, tricepsFrances, tricepsTesta, panturrilhaSentado, aducao.
 
-Prancha e esteira são uma imagem só: ainda não tem script pra imagem parada; dá pra fazer com `quadros.sh` passando a mesma imagem como `-1` e `-2`, ou criar um modo simples.
+Prancha e esteira são uma imagem só (`prancha-1.png`, `cardio-1.png`): o `quadros.sh` faz o vídeo parado.

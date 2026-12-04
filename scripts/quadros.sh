@@ -23,7 +23,9 @@ for i in 1 2 3 4 5 6; do
   done
 done
 n=${#fotos[@]}
-[ "$n" -ge 2 ] || { echo "Achei $n imagem(ns) $chave-1.., preciso de pelo menos 2"; exit 1; }
+[ "$n" -ge 1 ] || { echo "Não achei $chave-1.png (nem jpg/webp) em $pasta"; exit 1; }
+# uma imagem só (prancha, esteira): fica parada
+[ "$n" -eq 1 ] && fotos+=("${fotos[0]}") && n=2
 # ida e volta sem repetir as pontas: 1 2 3 4 3 2
 seq=("${fotos[@]}")
 for ((i = n - 2; i >= 1; i--)); do seq+=("${fotos[$i]}"); done
