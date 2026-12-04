@@ -18,12 +18,12 @@ No vídeo (Frames to Video) o Flow errava o movimento: parava no meio (elevaçã
 | --- | --- | --- |
 | Levantamento terra | `terra` | pronto (ator novo) |
 | Agachamento livre | `agachamento` | pronto |
-| Remada curvada | `remada` | pronto (só o final do vídeo) |
+| Remada curvada | `remada` | pronto (refeita nas 4 imagens) |
 | Elevação lateral | `elevacao` | pronto (só a última subida) |
 | Supino reto | `supino` | refazer nas 4 imagens. Já tenho a 1 e a 4 (04/12); faltam a 2 e a 3 |
 | Elevação pélvica | `pelvica` | pronto (4 imagens) |
 
-Os 4 que estão prontos vieram de vídeo e podem ficar. Se um dia quiser refazer, os prompts das 4 imagens deles também estão abaixo.
+Terra, agachamento e elevação vieram de vídeo e podem ficar. Se um dia quiser refazer, os prompts das 4 imagens deles também estão abaixo.
 
 ## Como fazer (passo a passo)
 

@@ -33,7 +33,7 @@ Aceita de 1 a 6 imagens (png, jpg ou webp); com uma só (prancha, esteira) o ví
 
 ### Vídeo do Flow (`chave.mp4`), jeito antigo
 
-Os 4 primeiros (terra, agachamento, remada, elevação) vieram assim: imagem A (começo) + B (fim) no Frames to Video. Os prompts de vídeo saíram do `PROMPTS-FLOW.md` (estão no histórico do git), mas o script continua aí se o Daniel mandar um vídeo.
+Terra, agachamento e elevação vieram assim (a remada também, até ser refeita nas 4 imagens): imagem A (começo) + B (fim) no Frames to Video. Os prompts de vídeo saíram do `PROMPTS-FLOW.md` (estão no histórico do git), mas o script continua aí se o Daniel mandar um vídeo.
 
 ```bash
 bash scripts/exercicio.sh video.mp4 chave            # acha o loop sozinho
@@ -61,7 +61,7 @@ Os dois scripts geram `public/ex/<chave>.mp4` (540x540, ~300 KB) e `public/ex/<c
 | ------------------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Levantamento terra | `terra`       | pronto (ator novo)                                                                                                                       |
 | Agachamento livre  | `agachamento` | pronto                                                                                                                                   |
-| Remada curvada     | `remada`      | pronto (usa só o final do vídeo; o começo parecia stiff)                                                                                 |
+| Remada curvada     | `remada`      | pronto (refeita nas 4 imagens em 04/12)                                                                                                  |
 | Elevação lateral   | `elevacao`    | pronto (só a última subida)                                                                                                              |
 | Supino reto        | `supino`      | **no app, mas ruim**. Já chegaram a 1 (braço esticado) e a 4 (barra no peito) em 04/12; faltam a 2 e a 3. Com só 2 a transição fica com a barra dupla. |
 | Elevação pélvica   | `pelvica`     | pronto (4 imagens, 04/12)                                                                                                                |
