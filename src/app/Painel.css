@@ -3604,3 +3604,48 @@ span.pf__uma img {
 .pn-mostra-dieta small {
   opacity: 0.75;
 }
+
+/* mensagem da última série do treino guiado */
+.gd-ultima {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--pn-cor) 55%, transparent);
+  background: color-mix(in srgb, var(--pn-cor) 14%, #0f1013);
+  color: #e4e4dc;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  animation: gd-ultima-entra 0.5s ease-out;
+}
+.gd-ultima b {
+  display: block;
+  color: var(--pn-cor);
+  font-size: 16px;
+  margin-bottom: 2px;
+}
+@keyframes gd-ultima-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gd-ultima {
+    animation: none;
+  }
+}
+@media (max-width: 899px) {
+  /* na última série a mensagem entra: GIF um pouco menor pra caber tudo */
+  .gd-meio--ultima .gd-gif {
+    width: min(100%, 440px, 30vh);
+    width: min(100%, 440px, 30svh);
+  }
+  .gd-ultima {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .gd-ultima b {
+    font-size: 15px;
+  }
+}

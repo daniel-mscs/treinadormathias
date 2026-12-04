@@ -369,7 +369,9 @@ export default function Guiado({ aluno, treino, fecha }) {
           )}
         </main>
       ) : (
-        <main className="gd-meio">
+        <main
+          className={`gd-meio ${fase === 'serie' && p === passos.length - 1 ? 'gd-meio--ultima' : ''}`}
+        >
           <div className="gd-gif">
             <Gif fonte={fonteGif(ex)} rotulo={ex.nome} />
             {fase === 'descanso' && (
@@ -390,7 +392,13 @@ export default function Guiado({ aluno, treino, fecha }) {
                   />
                 </svg>
                 <div className="gd-descanso__txt" aria-live="polite">
-                  <small>{prepara ? 'Prepare-se!' : 'Descanso'}</small>
+                  <small>
+                    {!prepara
+                      ? 'Descanso'
+                      : prox && prox.ex !== passo.ex
+                        ? 'Vá para'
+                        : 'Prepare-se!'}
+                  </small>
                   <b>{relogio(restante)}</b>
                   {prepara && prox && (
                     <em>
@@ -431,6 +439,16 @@ export default function Guiado({ aluno, treino, fecha }) {
                 {aquec ? 'Aquecimento' : 'Série'} {serie} de {total}
               </span>
             </div>
+            {fase === 'serie' && p === passos.length - 1 && (
+              <p className="gd-ultima" aria-live="polite">
+                <b>
+                  Última série do treino
+                  {aluno?.nome ? `, ${aluno.nome.split(' ')[0]}` : ''}! 🔥
+                </b>
+                Você chegou até aqui, agora é só fechar com tudo. Capriche nessa
+                que o treino de hoje é seu! 💪
+              </p>
+            )}
             <div className="gd-numeros">
               <div>
                 <small>Repetições</small>
