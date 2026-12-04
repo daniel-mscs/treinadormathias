@@ -136,6 +136,7 @@ export function deAluno(r, medidas = [], registros = [], fotos = []) {
     estrategias: r.estrategias || [],
     autorizaFotos: !!r.autoriza_fotos,
     ad: r.ad || {},
+    nascimento: r.nascimento || '',
     medidas: medidas
       .map(({ aluno_id: _a, id: _i, ...m }) => m) // eslint-disable-line no-unused-vars
       .sort((a, b) => a.data.localeCompare(b.data)),
@@ -171,6 +172,8 @@ const praAluno = (a) => ({
   estrategias: a.estrategias || [],
   autoriza_fotos: !!a.autorizaFotos,
   ad: a.ad || {},
+  // só manda quando tem: antes do SQL 05 rodar, a coluna não existe
+  ...(a.nascimento ? { nascimento: a.nascimento } : {}),
 })
 // medida do app ({data, peso, cintura...}) -> valores do banco
 const valoresMedida = ({ data: _d, ...v }) => v // eslint-disable-line no-unused-vars
@@ -434,6 +437,8 @@ export async function salvaAluno(codigo, antes, depois) {
     await rpc('mz_aluno_metas', { p_estrategias: depois.estrategias })
   if (antes.autorizaFotos !== depois.autorizaFotos)
     await rpc('mz_aluno_autoriza', { p_sim: !!depois.autorizaFotos })
+  if (depois.nascimento && antes.nascimento !== depois.nascimento)
+    await rpc('mz_aluno_nascimento', { p_data: depois.nascimento })
 }
 
 // site: pedido "Quero ser aluno" (o visitante só cria, não lê)
