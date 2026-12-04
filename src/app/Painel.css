@@ -3649,3 +3649,72 @@ span.pf__uma img {
     font-size: 15px;
   }
 }
+
+/* salvamento automático */
+.pn-salvo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  color: #7fd49a;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pn-salvo--indo {
+  color: var(--pt-suave);
+}
+.pn-salvo--indo svg {
+  animation: pn-salvo-gira 0.9s linear infinite;
+}
+.pn-salvo--erro {
+  color: #ff8a7a;
+}
+@keyframes pn-salvo-gira {
+  to {
+    rotate: 360deg;
+  }
+}
+.pn-pronto {
+  margin-left: 8px;
+}
+.mz-aviso--ok {
+  background: #102a18;
+  border-color: #7fd49a66;
+  color: #d4f5de;
+}
+
+/* notificação "Alteração salva" no topo */
+.pn-alterou {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 130;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #102a18;
+  border: 1px solid #7fd49a66;
+  color: #d4f5de;
+  font: 700 14px/1.2 var(--pt-txtf);
+  white-space: nowrap;
+  box-shadow: 0 12px 32px #000a;
+  animation: pn-alterou-desce 0.25s ease-out;
+}
+.pn-alterou svg {
+  color: #7fd49a;
+}
+@keyframes pn-alterou-desce {
+  from {
+    opacity: 0;
+    translate: -50% -12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pn-alterou {
+    animation: none;
+  }
+}

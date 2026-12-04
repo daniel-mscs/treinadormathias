@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowLeft,
@@ -6,6 +6,7 @@ import {
   Cake,
   Camera,
   Check,
+  CloudOff,
   Dumbbell,
   Inbox,
   LayoutDashboard,
@@ -17,6 +18,7 @@ import {
   FileText,
   Images,
   LifeBuoy,
+  Loader2,
   LogOut,
   RefreshCw,
   Settings,
@@ -70,6 +72,9 @@ import {
   useLoja,
   marcaVistoDoPainel,
   vai,
+  avisoOk,
+  erro,
+  useSalvamento,
 } from './dados'
 import { Evolucao, NovaMedida, ResumoCorpo, ultimo } from './Comum'
 import Servicos from './Servicos'
@@ -152,6 +157,7 @@ function PainelDentro() {
   return (
     <div className="pn">
       <Rolagem />
+      <AvisoAlteracao />
       <aside className="pn-lado">
         {/* só a marca: o site abre pelo "Ver o site" (sem volta acidental) */}
         <span className="pt-marca">
@@ -516,6 +522,7 @@ function Aluno({ aluno, volta }) {
         </div>
         <CodigoAluno aluno={aluno} />
         <div className="pn-cab__bts">
+          <StatusSalvo />
           <button
             className="pn-bt pn-bt--linha"
             onClick={() => {
@@ -572,6 +579,55 @@ function Aluno({ aluno, volta }) {
   )
 }
 
+// notificação no topo depois de cada alteração salva (espera ele parar de
+// digitar 1 s pra não piscar a cada letra)
+function AvisoAlteracao() {
+  const { estado, quando } = useSalvamento()
+  const inicio = useRef(quando)
+  const [vis, setVis] = useState(false)
+  useEffect(() => {
+    if (quando === inicio.current || estado !== 'ok') return
+    const t = setTimeout(() => setVis(true), 1000)
+    return () => clearTimeout(t)
+  }, [estado, quando])
+  useEffect(() => {
+    if (!vis) return
+    const t = setTimeout(() => setVis(false), 2500)
+    return () => clearTimeout(t)
+  }, [vis])
+  return vis ? (
+    <div className="pn-alterou" role="status">
+      <Check size={17} /> Alteração salva
+    </div>
+  ) : null
+}
+
+// salvamento automático: mostra se está salvando, salvo ou se falhou
+function StatusSalvo() {
+  const { estado } = useSalvamento()
+  if (estado === 'salvando')
+    return (
+      <span className="pn-salvo pn-salvo--indo" role="status">
+        <Loader2 size={15} /> Salvando...
+      </span>
+    )
+  if (estado === 'erro')
+    return (
+      <span className="pn-salvo pn-salvo--erro" role="status">
+        <CloudOff size={15} /> Não salvou
+      </span>
+    )
+  return (
+    <span
+      className="pn-salvo"
+      role="status"
+      title="Cada alteração salva sozinha e já aparece pro aluno"
+    >
+      <Check size={15} /> Tudo salvo
+    </span>
+  )
+}
+
 // campo que grava direto no aluno a cada tecla
 function Campo({ valor, grava, rotulo, ...p }) {
   return (
@@ -590,6 +646,7 @@ function EditaTreino({ aluno }) {
   const [sel, setSel] = useState(0)
   const [gifDe, setGifDe] = useState(null)
   const [aberto, setAberto] = useState(null) // id do exercício com "avançado" aberto
+  const status = useSalvamento()
   const t = aluno.treinos[Math.min(sel, aluno.treinos.length - 1)]
   const ti = aluno.treinos.indexOf(t)
   const m = (fn) => mudaAluno(aluno.id, (a) => fn(a.treinos[ti], a))
@@ -818,6 +875,21 @@ function EditaTreino({ aluno }) {
             }
           >
             <Plus size={16} /> Exercício
+          </button>
+          <button
+            className="pn-bt pn-pronto"
+            onClick={() => {
+              setAberto(null)
+              if (status.estado === 'erro')
+                return erro(
+                  'O treino não salvou. Confira a internet e tente de novo.',
+                )
+              avisoOk(
+                `Treino ${t.nome} salvo! ${aluno.nome.split(' ')[0]} já vê no app.`,
+              )
+            }}
+          >
+            <Check size={16} /> Treino pronto
           </button>
           {/* sugestões ao digitar: principais primeiro, depois o catálogo */}
           <datalist id="pn-nomes-ex">
