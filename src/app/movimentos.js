@@ -385,7 +385,6 @@ export const MOVIMENTOS = {
 export const VIDEOS = [
   'terra',
   'supino',
-  'agachamento',
   'remada',
   'elevacao',
   'pelvica',
@@ -398,6 +397,14 @@ export const VIDEOS = [
   'legpress',
   'extensora',
   'abducao',
+  'remadaUni',
+  'barrafixa',
+  'triceps',
+  'abdominal',
+  'prancha',
+  'flexao',
+  'flexora',
+  'panturrilha',
 ]
 export const VIDEO_TERRA = 'video:terra'
 export const ehVideo = (f) => String(f || '').startsWith('video:')
