@@ -1,3 +1,4 @@
+import VERSAO from 'virtual:ex-versoes'
 import { useEffect, useRef } from 'react'
 import {
   CHAO,
@@ -19,8 +20,8 @@ export default function Gif({ fonte, className = '', rotulo = '' }) {
       <span className={cls} role="img" aria-label={rotulo || nomeFonte(fonte)}>
         <video
           ref={tocaMudo}
-          src={`/ex/${k}.mp4`}
-          poster={`/ex/${k}.webp`}
+          src={`/ex/${k}.mp4?v=${VERSAO[k] || 1}`}
+          poster={`/ex/${k}.webp?v=${VERSAO[k] || 1}`}
           autoPlay
           loop
           muted
