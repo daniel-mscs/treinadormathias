@@ -95,3 +95,6 @@ Usar sempre o boneco masculino (o pacote tem os dois). Se o Daniel aprovar, a id
 
 Lote 2 (04/12/2026): terra (trocou o vídeo do ator), goblet (agachamento sumo com halter), legpress, extensora e abducao (cadeira abdutora, boneco feminino: o pacote só tem esse). Quadros 0 e 6 de cada GIF.
 Faltam do lote 2: agachamento livre com barra (os GIFs enviados eram avanço com barra e sumo com barra), flexora, elevação pélvica e panturrilha (chegaram em .webp parado).
+
+Lote 3 (04/12/2026): remada, desenvolvimento e elevacao trocaram o ator pelo boneco; novos remadaUni (serrote), barrafixa, triceps (pulley), abdominal (boneco feminino) e prancha (imagem parada).
+Ainda com o ator: agachamento, supino, puxada, pelvica. Faltam: flexao, flexora, panturrilha, cardio. Supino, flexão, puxada, flexora, pélvica e panturrilha chegaram em .webp parado: pedir de novo como .gif.
