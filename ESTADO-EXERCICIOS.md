@@ -68,7 +68,6 @@ Os dois scripts geram `public/ex/<chave>.mp4` (540x540, ~300 KB) e `public/ex/<c
 Faltam (prompts prontos no `PROMPTS-FLOW.md`, seções 3 e 4):
 
 - **Base:** pelvica, puxada, desenvolvimento, legpress, stiff, afundo, rosca, triceps, goblet, extensora, flexora, abducao, panturrilha, flexao, abdominal, remadaUni, barrafixa, prancha (imagem parada), cardio (imagem parada).
-- **Variações:** desenvolvimentoBarra, desenvolvimentoMaquina, supinoHalter, supinoInclinado, supinoMaquina, crucifixo, voador, agachamentoSmith, hack, bulgaro, terraSumo, stiffHalter, mesaFlexora, pelvicaMaquina, remadaBaixa, remadaMaquina, puxadaTriangulo, elevacaoFrontal, elevacaoPolia.
-- **Sem prompt ainda** (estão em `VARIANTES`): roscaMartelo, roscaPolia, roscaHalter, tricepsCorda, tricepsFrances, tricepsTesta, panturrilhaSentado, aducao. Se o Daniel pedir, escrever no mesmo padrão (ator, perfil, ângulos exatos e a linha "Conferir").
+- **Variações:** desenvolvimentoBarra, desenvolvimentoMaquina, supinoHalter, supinoInclinado, supinoMaquina, crucifixo, voador, agachamentoSmith, hack, bulgaro, terraSumo, stiffHalter, mesaFlexora, pelvicaMaquina, remadaBaixa, remadaMaquina, puxadaTriangulo, elevacaoFrontal, elevacaoPolia, roscaMartelo, roscaPolia, roscaHalter, tricepsCorda, tricepsFrances, tricepsTesta, panturrilhaSentado, aducao.
 
 Prancha e esteira são uma imagem só: ainda não tem script pra imagem parada; dá pra fazer com `quadros.sh` passando a mesma imagem como `-1` e `-2`, ou criar um modo simples.
